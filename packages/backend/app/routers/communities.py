@@ -4,7 +4,7 @@ from uuid import UUID
 
 from app.core.auth import get_current_user
 from app.schemas.communities import CommunityCreate, JoinRequestReview
-from app.services.communities import create_community, review_join_request, get_pending_join_requests, get_my_community_permissions, remove_community_member, get_community_members, get_my_communities, get_discoverable_communities, request_to_join_community, get_community_details
+from app.services.communities import create_community, review_join_request, get_pending_join_requests, get_my_community_permissions, remove_community_member, get_community_members, get_my_communities, get_discoverable_communities, request_to_join_community, get_community_details, get_community_library
 from postgrest.exceptions import APIError
 
 router = APIRouter(prefix="/api/communities", tags=["Communities"])
@@ -238,5 +238,36 @@ def get_community_details_endpoint(
         )
         
     return {"community": community}
+
+
+@router.get("/{group_id}/library")
+def get_community_library_endpoint(
+    group_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        games = get_community_library(
+            group_id=str(group_id),
+            access_token=credentials.credentials
+        )
+
+        return {"games": games}
+
+    except APIError as error:
+        if error.message == "Not authorized to view community library":
+            raise HTTPException(
+                status_code=403,
+                detail=error.message
+            ) from error
+
+        if error.message == "Not authenticated":
+            raise HTTPException(
+                status_code=401,
+                detail=error.message
+            ) from error
+
+        raise
+
     
     

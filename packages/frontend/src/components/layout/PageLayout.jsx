@@ -89,7 +89,13 @@ function PageLayout() {
         avatarId={avatarId}
       />
       <main className="mx-auto w-full max-w-[90rem] px-3 py-5 sm:px-5 lg:py-6">
-        <Outlet context={{ setDisplayName, setAvatarId }} />
+        <Outlet
+          context={{
+            setDisplayName,
+            setAvatarId,
+            currentUserId: session.user.id
+          }}
+        />
       </main>
     </>
   );

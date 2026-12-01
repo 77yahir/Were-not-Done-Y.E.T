@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { BORROWING_CHANGED } from "../services/borrowing";
 import AddGame from "../components/games/AddGame";
 import GameList from "../components/games/GameList";
-import ListMessage from "../components/games/ListMessage";
 import BorrowedList from "../components/library/BorrowedList";
 import LentOutList from "../components/library/LentOutList";
 
@@ -25,6 +25,28 @@ function Boardgames() {
     setGameAdded(true);
     setListKey((key) => key + 1);
   }
+
+  useEffect(() => {
+    function handleChange(event) {
+      const path = event.detail?.path ?? "";
+
+      if (
+        path.endsWith("/decision") ||
+        path.endsWith("/return")
+      ) {
+        setListKey((key) => key + 1);
+      }
+    }
+
+    window.addEventListener(BORROWING_CHANGED, handleChange);
+
+    return () => {
+      window.removeEventListener(
+        BORROWING_CHANGED,
+        handleChange
+      );
+    };
+  }, []);
 
   return (
     <div className="lg:flex lg:h-[calc(100vh-7rem)] lg:min-h-[32rem] lg:flex-col">
@@ -61,14 +83,40 @@ function Boardgames() {
             icon={<IconSwap className="size-5" />}
             className="flex flex-col lg:min-h-0"
             bodyClassName="flex flex-col lg:min-h-0">
-            <BorrowedList statuses={["active", "overdue"]} />
+            <BorrowedList
+              key={`borrowing-${listKey}`}
+              statuses={["active", "overdue"]}
+            />
           </Panel>
 
           <Panel
             title="Pending"
             icon={<IconInbox className="size-5" />}
-            className="shrink-0">
-            <BorrowedList statuses={["pending"]} />
+            className="shrink-0"
+            bodyClassName="flex flex-col gap-4">
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-bold text-ink-700">
+                Incoming Requests
+              </h3>
+
+              <LentOutList
+                statuses={["pending"]}
+                refreshVersion={listKey}
+              />
+            </section>
+
+            <div className="border-t border-parchment-300" />
+
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-bold text-ink-700">
+                Outgoing Requests
+              </h3>
+
+              <BorrowedList
+                key={`pending-${listKey}`}
+                statuses={["pending"]}
+              />
+            </section>
           </Panel>
 
           <Panel
@@ -76,7 +124,8 @@ function Boardgames() {
             icon={<IconClock className="size-5" />}
             className="shrink-0">
             <LentOutList
-              onChange={() => setListKey((key) => key + 1)}
+              statuses={["active", "overdue"]}
+              refreshVersion={listKey}
             />
           </Panel>
         </div>
