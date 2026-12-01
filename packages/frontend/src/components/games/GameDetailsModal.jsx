@@ -25,7 +25,7 @@ function Detail({ label, children }) {
 
 // Pop-up with everything saved about a game in the Library or
 // Wishlist. Picture, age, time and condition aren't always there
-function GameDetailsModal({ game, onClose }) {
+function GameDetailsModal({ game, onClose, children }) {
   const titleRef = useRef(null);
 
   // Keyboard and screen reader users start on the game's name,
@@ -78,6 +78,8 @@ function GameDetailsModal({ game, onClose }) {
             </Detail>
           )}
         </dl>
+
+        {children}
 
         <p className="leading-relaxed whitespace-pre-line wrap-anywhere">
           {game.description}

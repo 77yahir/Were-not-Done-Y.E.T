@@ -79,3 +79,7 @@ export async function getCommunityDetails(groupId) {
     method: "GET"
   });
 }
+
+export function getCommunityLibrary(groupId) {
+  return apiFetch(`/communities/${groupId}/library`);
+}

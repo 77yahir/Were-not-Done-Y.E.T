@@ -24,6 +24,8 @@ ERROR_STATUS = {
     "Due date must be in the future": 400,
     "Due date has already passed": 400,
     "You already requested this game": 409,
+    "You can only borrow from friends": 403,
+    "You can only borrow from friends or community members": 403,
 }
 
 def raise_http(error: APIError):

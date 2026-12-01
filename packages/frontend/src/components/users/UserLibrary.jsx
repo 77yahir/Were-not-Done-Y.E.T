@@ -83,7 +83,9 @@ export default function UserLibrary({ userId }) {
       if (error.status === 409) {
         setMessage("That game is already borrowed");
       } else if (error.status === 403) {
-        setMessage("You can only borrow from friends");
+        setMessage(
+          "You can only borrow from friends or community members"
+        );
       } else {
         setMessage("Could not send request");
       }

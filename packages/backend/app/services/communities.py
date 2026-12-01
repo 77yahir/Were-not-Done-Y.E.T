@@ -141,3 +141,16 @@ def get_community_details(
     )
     
     return response.data
+
+def get_community_library(
+    group_id: str,
+    access_token: str
+):
+    client = get_user_supabase_client(access_token)
+
+    response = client.rpc(
+        "get_community_library",
+        {"p_group_id": group_id}
+    ).execute()
+
+    return response.data

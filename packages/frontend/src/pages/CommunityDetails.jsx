@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useOutletContext } from "react-router-dom";
 import { MemberList } from "../components/communities/MemberList";
 import { PendingRequests } from "../components/communities/PendingRequests";
 import CommunityChatLink from "../components/messages/CommunityChatLink";
@@ -10,9 +10,13 @@ import {
   getCommunityDetails,
   requestToJoinCommunity
 } from "../services/communities";
+import GroupLibrary from "../components/communities/GroupLibrary";
+import { IconLibrary } from "../components/ui/icons";
 
 function CommunityDetails() {
   const { groupId } = useParams();
+  const { currentUserId } = useOutletContext();
+  const [activeTab, setActiveTab] = useState("members");
 
   const [permissions, setPermissions] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,6 +31,7 @@ function CommunityDetails() {
     useState(0);
 
   useEffect(() => {
+    setActiveTab("members");
     setRequesting(false);
     setRequestError("");
     let ignore = false;
@@ -181,22 +186,65 @@ function CommunityDetails() {
       {!loading &&
         !error &&
         permissions?.status === "approved" && (
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-            <MemberList
-              key={groupId}
-              groupId={groupId}
-              permissions={permissions}
-              refreshVersion={membersRefreshVersion}
-            />
+          <div className="flex flex-col gap-5">
+            {/* Community navigation */}
+            <div className="flex flex-wrap gap-2 rounded-xl border border-parchment-300 bg-parchment-100 p-2">
+              <button
+                type="button"
+                aria-pressed={activeTab === "members"}
+                onClick={() => setActiveTab("members")}
+                className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-3 font-bold transition-colors ${
+                  activeTab === "members"
+                    ? "bg-wood-700 text-parchment-50"
+                    : "text-wood-700 hover:bg-parchment-200"
+                }`}>
+                <IconUsers className="size-5" />
+                Members
+              </button>
 
-            {permissions.can_review_requests && (
-              <PendingRequests
+              <button
+                type="button"
+                aria-pressed={activeTab === "library"}
+                onClick={() => setActiveTab("library")}
+                className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-3 font-bold transition-colors ${
+                  activeTab === "library"
+                    ? "bg-wood-700 text-parchment-50"
+                    : "text-wood-700 hover:bg-parchment-200"
+                }`}>
+                <IconLibrary className="size-5" />
+                Group Library
+              </button>
+            </div>
+
+            {/* Community members and pending requests */}
+            {activeTab === "members" && (
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+                <MemberList
+                  key={groupId}
+                  groupId={groupId}
+                  permissions={permissions}
+                  refreshVersion={membersRefreshVersion}
+                />
+
+                {permissions.can_review_requests && (
+                  <PendingRequests
+                    groupId={groupId}
+                    onMemberApproved={() =>
+                      setMembersRefreshVersion(
+                        (version) => version + 1
+                      )
+                    }
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Combined community game collection */}
+            {activeTab === "library" && (
+              <GroupLibrary
+                key={groupId}
                 groupId={groupId}
-                onMemberApproved={() =>
-                  setMembersRefreshVersion(
-                    (version) => version + 1
-                  )
-                }
+                currentUserId={currentUserId}
               />
             )}
           </div>
