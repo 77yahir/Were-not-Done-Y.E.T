@@ -92,6 +92,14 @@ def test_users(test_config):
 
 
     finally:
+        
+        # Remove borrowing records before deleting library items.
+        for user_id in users:
+            admin.table("borrowing_records") \
+                .delete() \
+                .eq("borrower_user_id", user_id) \
+                .execute()
+
         # Remove communities created by test users
         for user_id in users:
             admin.table("community_groups") \
