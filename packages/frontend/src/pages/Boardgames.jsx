@@ -26,6 +26,10 @@ function Boardgames() {
     setListKey((key) => key + 1);
   }
 
+  function handleBorrowingChanged() {
+    setListKey((key) => key + 1);
+  }
+
   return (
     <div className="lg:flex lg:h-[calc(100vh-7rem)] lg:min-h-[32rem] lg:flex-col">
       <PageHeader
@@ -61,14 +65,41 @@ function Boardgames() {
             icon={<IconSwap className="size-5" />}
             className="flex flex-col lg:min-h-0"
             bodyClassName="flex flex-col lg:min-h-0">
-            <BorrowedList statuses={["active", "overdue"]} />
+            <BorrowedList
+              key={`borrowing-${listKey}`}
+              statuses={["active", "overdue"]}
+            />
           </Panel>
 
           <Panel
             title="Pending"
             icon={<IconInbox className="size-5" />}
-            className="shrink-0">
-            <BorrowedList statuses={["pending"]} />
+            className="shrink-0"
+            bodyClassName="flex flex-col gap-4">
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-bold text-ink-700">
+                Incoming Requests
+              </h3>
+
+              <LentOutList
+                statuses={["pending"]}
+                refreshVersion={listKey}
+                onChanged={handleBorrowingChanged}
+              />
+            </section>
+
+            <div className="border-t border-parchment-300" />
+
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-bold text-ink-700">
+                Outgoing Requests
+              </h3>
+
+              <BorrowedList
+                key={`pending-${listKey}`}
+                statuses={["pending"]}
+              />
+            </section>
           </Panel>
 
           <Panel
@@ -76,7 +107,9 @@ function Boardgames() {
             icon={<IconClock className="size-5" />}
             className="shrink-0">
             <LentOutList
-              onChange={() => setListKey((key) => key + 1)}
+              statuses={["active", "overdue"]}
+              refreshVersion={listKey}
+              onChanged={handleBorrowingChanged}
             />
           </Panel>
         </div>
