@@ -7,8 +7,14 @@ from datetime import datetime, timedelta, timezone
 from app.core.auth import get_current_user
 from app.schemas.borrowing import BorrowingRequestCreate, BorrrowingRequestDecision
 from app.services.borrowing import (
-    get_my_borrowed_games, get_my_lending, request_borrow,
-    respond_to_borrow_request, return_borrowed_game)
+    get_my_borrowed_games,
+    get_my_lending,
+    request_borrow,
+    respond_to_borrow_request,
+    return_borrowed_game,
+    request_game_return,
+    request_early_return
+)
 
 router = APIRouter(prefix = "/api/borrowings", tags=["Borrowings"])
 bearer = HTTPBearer()
@@ -26,6 +32,8 @@ ERROR_STATUS = {
     "You already requested this game": 409,
     "You can only borrow from friends": 403,
     "You can only borrow from friends or community members": 403,
+    "Return request not allowed": 403,
+    "Early return request not allowed": 403,
 }
 
 def raise_http(error: APIError):
@@ -92,3 +100,38 @@ def mark_returned(
     except APIError as error:
         raise_http(error)
     return {"message": "Game marked as returned"}
+
+
+@router.patch("/{borrowing_id}/request-return")
+def request_game_return_endpoint(
+    borrowing_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        request_game_return(
+            str(borrowing_id),
+            credentials.credentials
+        )
+    except APIError as error:
+        raise_http(error)
+
+    return {"message": "Return requested successfully"}
+
+
+@router.patch("/{borrowing_id}/early-return")
+def request_early_return_endpoint(
+    borrowing_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        request_early_return(
+            str(borrowing_id),
+            credentials.credentials
+        )
+    except APIError as error:
+        raise_http(error)
+
+    return {"message": "Early return requested successfully"}
+

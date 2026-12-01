@@ -36,3 +36,15 @@ export function markReturned(borrowingId) {
     method: "PATCH"
   });
 }
+
+export function requestGameReturn(borrowingId) {
+  return apiFetch(`/borrowings/${borrowingId}/request-return`, {
+    method: "PATCH"
+  });
+}
+
+export function requestEarlyReturn(borrowingId) {
+  return apiFetch(`/borrowings/${borrowingId}/early-return`, {
+    method: "PATCH"
+  });
+}
