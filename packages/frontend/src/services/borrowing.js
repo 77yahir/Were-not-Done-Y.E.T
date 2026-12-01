@@ -1,5 +1,19 @@
 import { apiFetch } from "./api";
 
+export const BORROWING_CHANGED = "borrowing-changed";
+
+async function borrowingMutation(path, options) {
+  const result = await apiFetch(path, options);
+
+  window.dispatchEvent(
+    new CustomEvent(BORROWING_CHANGED, {
+      detail: { path }
+    })
+  );
+
+  return result;
+}
+
 export function getBorrowedGames() {
   return apiFetch("/borrowings/");
 }
@@ -9,7 +23,7 @@ export function getMyLending() {
 }
 
 export function requestBorrow(libraryItemId, dueAt) {
-  return apiFetch("/borrowings/", {
+  return borrowingMutation("/borrowings/", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -22,29 +36,35 @@ export function requestBorrow(libraryItemId, dueAt) {
 }
 
 export function respondToBorrowRequest(borrowingId, decision) {
-  return apiFetch(`/borrowings/${borrowingId}/decision`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({ decision })
-  });
+  return borrowingMutation(
+    `/borrowings/${borrowingId}/decision`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ decision })
+    }
+  );
 }
 
 export function markReturned(borrowingId) {
-  return apiFetch(`/borrowings/${borrowingId}/return`, {
-    method: "PATCH"
-  });
+  return borrowingMutation(
+    `/borrowings/${borrowingId}/return`,
+    { method: "PATCH" }
+  );
 }
 
 export function requestGameReturn(borrowingId) {
-  return apiFetch(`/borrowings/${borrowingId}/request-return`, {
-    method: "PATCH"
-  });
+  return borrowingMutation(
+    `/borrowings/${borrowingId}/request-return`,
+    { method: "PATCH" }
+  );
 }
 
 export function requestEarlyReturn(borrowingId) {
-  return apiFetch(`/borrowings/${borrowingId}/early-return`, {
-    method: "PATCH"
-  });
+  return borrowingMutation(
+    `/borrowings/${borrowingId}/early-return`,
+    { method: "PATCH" }
+  );
 }

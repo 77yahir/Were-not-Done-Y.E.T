@@ -3,7 +3,10 @@ import {
   getNotifications,
   markAsRead
 } from "../../services/notifications";
-import { respondToBorrowRequest } from "../../services/borrowing";
+import {
+  BORROWING_CHANGED,
+  respondToBorrowRequest
+} from "../../services/borrowing";
 import { IconBell } from "../ui/icons";
 
 function NotificationBell() {
@@ -12,28 +15,58 @@ function NotificationBell() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let active = true;
+    let generation = 0;
+
     async function load() {
+      const currentGeneration = ++generation;
+
       try {
         const data = await getNotifications();
-        setNotifications(Array.isArray(data) ? data : []);
+
+        if (active && currentGeneration === generation) {
+          setNotifications(Array.isArray(data) ? data : []);
+          setError(null);
+        }
       } catch (err) {
         console.error(err);
-        setError("Could not load notifications");
+
+        if (active && currentGeneration === generation) {
+          setError("Could not load notifications");
+        }
       }
     }
+
     load();
+
+    window.addEventListener(BORROWING_CHANGED, load);
+
+    window.addEventListener("focus", load);
+
+    const interval = window.setInterval(load, 15000);
+
+    return () => {
+      active = false;
+
+      window.clearInterval(interval);
+
+      window.removeEventListener(BORROWING_CHANGED, load);
+
+      window.removeEventListener("focus", load);
+    };
   }, []);
 
   async function handleDecision(notification, decision) {
+    setError(null);
+
     try {
       await respondToBorrowRequest(
         notification.related_borrowing_id,
         decision
       );
-      const data = await getNotifications();
-      setNotifications(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error(err);
+
       setError(
         err.status === 409
           ? "Game already borrowed"

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { BORROWING_CHANGED } from "../services/borrowing";
 import AddGame from "../components/games/AddGame";
 import GameList from "../components/games/GameList";
-import ListMessage from "../components/games/ListMessage";
 import BorrowedList from "../components/library/BorrowedList";
 import LentOutList from "../components/library/LentOutList";
 
@@ -26,9 +26,27 @@ function Boardgames() {
     setListKey((key) => key + 1);
   }
 
-  function handleBorrowingChanged() {
-    setListKey((key) => key + 1);
-  }
+  useEffect(() => {
+    function handleChange(event) {
+      const path = event.detail?.path ?? "";
+
+      if (
+        path.endsWith("/decision") ||
+        path.endsWith("/return")
+      ) {
+        setListKey((key) => key + 1);
+      }
+    }
+
+    window.addEventListener(BORROWING_CHANGED, handleChange);
+
+    return () => {
+      window.removeEventListener(
+        BORROWING_CHANGED,
+        handleChange
+      );
+    };
+  }, []);
 
   return (
     <div className="lg:flex lg:h-[calc(100vh-7rem)] lg:min-h-[32rem] lg:flex-col">
@@ -84,7 +102,6 @@ function Boardgames() {
               <LentOutList
                 statuses={["pending"]}
                 refreshVersion={listKey}
-                onChanged={handleBorrowingChanged}
               />
             </section>
 
@@ -109,7 +126,6 @@ function Boardgames() {
             <LentOutList
               statuses={["active", "overdue"]}
               refreshVersion={listKey}
-              onChanged={handleBorrowingChanged}
             />
           </Panel>
         </div>
