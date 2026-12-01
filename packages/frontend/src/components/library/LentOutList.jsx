@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import {
   getMyLending,
   markReturned,
-  respondToBorrowRequest
+  respondToBorrowRequest,
+  requestEarlyReturn
 } from "../../services/borrowing";
 
 import { gameSummary } from "../games/gameDetails";
@@ -72,6 +73,48 @@ function LentOutList({
   function handleOpen(game) {
     setActionError("");
     setOpenGame(game);
+  }
+
+  async function handleEarlyReturn() {
+    if (
+      !openGame ||
+      processing ||
+      openGame.early_return_requested_at ||
+      openGame.return_requested_at ||
+      !["active", "overdue"].includes(openGame.status)
+    ) {
+      return;
+    }
+
+    setProcessing(true);
+    setActionError("");
+
+    try {
+      await requestEarlyReturn(openGame.borrowing_id);
+
+      const requestedAt = new Date().toISOString();
+
+      setLending((current) =>
+        current.map((loan) =>
+          loan.borrowing_id === openGame.borrowing_id
+            ? {
+                ...loan,
+                early_return_requested_at: requestedAt
+              }
+            : loan
+        )
+      );
+
+      setOpenGame((current) => ({
+        ...current,
+        early_return_requested_at: requestedAt
+      }));
+    } catch (err) {
+      console.error(err);
+      setActionError("Unable to request an early return");
+    } finally {
+      setProcessing(false);
+    }
   }
 
   async function handleAction(action) {
@@ -206,6 +249,20 @@ function LentOutList({
               </Pill>
             </div>
 
+            {openGame.return_requested_at && (
+              <Notice tone="success">
+                The borrower has requested to return this game.
+                Confirm once you have received it.
+              </Notice>
+            )}
+
+            {openGame.early_return_requested_at &&
+              !openGame.return_requested_at && (
+                <Notice>
+                  An early return has been requested.
+                </Notice>
+              )}
+
             {actionError && (
               <Notice tone="error">{actionError}</Notice>
             )}
@@ -232,22 +289,43 @@ function LentOutList({
             {["active", "overdue"].includes(
               openGame.status
             ) && (
-              <Button
-                type="button"
-                disabled={processing}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      "Confirm that you have received your game back?"
-                    )
-                  ) {
-                    handleAction("returned");
-                  }
-                }}>
-                {processing
-                  ? "Updating..."
-                  : "Mark as Returned"}
-              </Button>
+              <div className="flex flex-col gap-2">
+                <Button
+                  type="button"
+                  disabled={processing}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Confirm that you have received your game back?"
+                      )
+                    ) {
+                      handleAction("returned");
+                    }
+                  }}>
+                  {processing
+                    ? "Updating..."
+                    : openGame.return_requested_at
+                      ? "Confirm Return"
+                      : "Mark as Returned"}
+                </Button>
+
+                {!openGame.return_requested_at && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={
+                      processing ||
+                      Boolean(
+                        openGame.early_return_requested_at
+                      )
+                    }
+                    onClick={handleEarlyReturn}>
+                    {openGame.early_return_requested_at
+                      ? "Early Return Requested"
+                      : "Request Early Return"}
+                  </Button>
+                )}
+              </div>
             )}
           </section>
         </GameDetailsModal>
