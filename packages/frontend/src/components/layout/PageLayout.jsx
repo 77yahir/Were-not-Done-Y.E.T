@@ -11,10 +11,10 @@ function PageLayout() {
   const [displayName, setDisplayName] = useState("");
   const [avatarId, setAvatarId] = useState(null);
 
-    const fallbackName =
-    session?.user?.user_metadata?.username ||
-    session?.user?.email ||
-    "";
+  const fallbackName =
+  session?.user?.user_metadata?.username ||
+  session?.user?.email ||
+  "";
 
   useEffect(() => {
     let active = true;
