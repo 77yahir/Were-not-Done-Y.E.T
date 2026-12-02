@@ -248,3 +248,66 @@ Create a separate branch for your work, push your changes, and
 open a Pull Request before merging into `main`
 
 Make sure your changes work before submitting a PR
+
+## Deployment and CI/CD
+
+Board Buddies is deployed using three cloud services:
+
+| Component                   | Technology                | Hosting Provider |
+| --------------------------- | ------------------------- | ---------------- |
+| Frontend                    | React, Vite, Tailwind CSS | Vercel           |
+| Backend                     | Python, FastAPI           | Render           |
+| Database and Authentication | PostgreSQL, Supabase Auth | Supabase         |
+| CI/CD                       | GitHub Actions            | GitHub           |
+
+### Production URLs
+
+- Frontend: [Insert Vercel URL]
+- Backend: https://were-not-done-y-e-t.onrender.com
+- API Documentation:
+  https://were-not-done-y-e-t.onrender.com/docs
+- Health Check:
+  https://were-not-done-y-e-t.onrender.com/api/health
+
+### Continuous Integration
+
+GitHub Actions automatically runs the CI Testing workflow on
+pushes to `main` and pull requests targeting `main`.
+
+The workflow performs the following operations:
+
+1. Installs frontend and backend dependencies.
+2. Checks code style and formatting.
+3. Builds the frontend.
+4. Starts an isolated local Supabase database.
+5. Executes frontend and backend automated tests.
+
+The workflow is defined in `.github/workflows/ci-testing.yml`.
+
+### Continuous Deployment
+
+The frontend and backend are connected to the GitHub repository
+and configured for automatic production deployment.
+
+- Render deploys the backend after successful CI checks.
+- Vercel requires the GitHub Actions `build` check to pass
+  before promoting a deployment to production.
+
+### Production Environment Variables
+
+Frontend (Vercel):
+
+- `VITE_API_URL`
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Backend (Render):
+
+- `SUPABASE_URL`
+- `SUPABASE_KEY`
+- `BGG_API_TOKEN`
+- `CORS_ORIGINS`
+
+Environment variable values are managed through the respective
+hosting dashboards. Private credentials are not committed to the
+repository.
