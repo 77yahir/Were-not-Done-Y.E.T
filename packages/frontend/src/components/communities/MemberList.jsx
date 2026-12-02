@@ -20,14 +20,25 @@ export function MemberList({
   refreshVersion = 0
 }) {
   const [members, setMembers] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [loadedRequest, setLoadedRequest] = useState(null);
   const [removingId, setRemovingId] = useState(null);
-  const [removeError, setRemoveError] = useState("");
+  const [removalFailure, setRemovalFailure] = useState(null);
   const [myUserId, setMyUserId] = useState(null);
 
   const processingRef = useRef(false);
   const generationRef = useRef(0);
+
+  const hasLoaded =
+    loadedRequest?.groupId === groupId &&
+    loadedRequest?.refreshVersion === refreshVersion;
+  const loading = Boolean(groupId) && !hasLoaded;
+  const error = groupId
+    ? (hasLoaded ? loadedRequest.error : "")
+    : "No community selected";
+  const removeError =
+    hasLoaded && removalFailure?.request === loadedRequest
+      ? "Failed to remove community member"
+      : "";
 
   useEffect(() => {
     getSession().then((session) => {
@@ -51,7 +62,7 @@ export function MemberList({
     processingRef.current = true;
     const removeGeneration = generationRef.current;
 
-    setRemoveError("");
+    setRemovalFailure(null);
     setRemovingId(member.user_id);
 
     try {
@@ -69,15 +80,13 @@ export function MemberList({
       );
     } catch (error) {
       if (removeGeneration === generationRef.current) {
-        setRemoveError("Failed to remove community member");
+        setRemovalFailure({ request: loadedRequest });
       }
       console.log(error);
     } finally {
       processingRef.current = false;
 
-      if (removeGeneration === generationRef.current) {
-        setRemovingId(null);
-      }
+      setRemovingId(null);
     }
   }
 
@@ -104,41 +113,32 @@ export function MemberList({
   }
 
   useEffect(() => {
+    if (!groupId) return;
     let ignore = false;
     generationRef.current += 1;
 
-    setMembers([]);
-    setError("");
-    setRemoveError("");
-    setRemovingId(null);
-
     async function loadMembers() {
-      setLoading(true);
-
       try {
         const data = await getCommunityMembers(groupId);
 
         if (!ignore) {
           setMembers(data.members ?? []);
+          setLoadedRequest({ groupId, refreshVersion, error: "" });
         }
       } catch (error) {
         if (!ignore) {
-          setError("Failed to load community members");
+          setMembers([]);
+          setLoadedRequest({
+            groupId,
+            refreshVersion,
+            error: "Failed to load community members"
+          });
         }
         console.log(error);
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
       }
     }
 
-    if (groupId) {
-      loadMembers();
-    } else {
-      setLoading(false);
-      setError("No community selected");
-    }
+    loadMembers();
 
     return () => {
       ignore = true;
