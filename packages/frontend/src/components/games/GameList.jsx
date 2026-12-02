@@ -72,7 +72,7 @@ function GameList() {
   if (error) {
     return <ListMessage tone="error">{error}</ListMessage>;
   }
-  
+
   return (
     <>
       {message && (

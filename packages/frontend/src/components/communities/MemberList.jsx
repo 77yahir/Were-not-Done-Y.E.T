@@ -33,7 +33,9 @@ export function MemberList({
     loadedRequest?.refreshVersion === refreshVersion;
   const loading = Boolean(groupId) && !hasLoaded;
   const error = groupId
-    ? (hasLoaded ? loadedRequest.error : "")
+    ? hasLoaded
+      ? loadedRequest.error
+      : ""
     : "No community selected";
   const removeError =
     hasLoaded && removalFailure?.request === loadedRequest
@@ -123,7 +125,11 @@ export function MemberList({
 
         if (!ignore) {
           setMembers(data.members ?? []);
-          setLoadedRequest({ groupId, refreshVersion, error: "" });
+          setLoadedRequest({
+            groupId,
+            refreshVersion,
+            error: ""
+          });
         }
       } catch (error) {
         if (!ignore) {

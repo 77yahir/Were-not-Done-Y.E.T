@@ -31,10 +31,13 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
 
   const [permissions, setPermissions] = useState(null);
   const [loading, setLoading] = useState(Boolean(groupId));
-  const [error, setError] = useState(groupId ? "" : "No community selected");
+  const [error, setError] = useState(
+    groupId ? "" : "No community selected"
+  );
   const [community, setCommunity] = useState(null);
-  const [communityLoading, setCommunityLoading] =
-    useState(Boolean(groupId));
+  const [communityLoading, setCommunityLoading] = useState(
+    Boolean(groupId)
+  );
   const [communityError, setCommunityError] = useState(
     groupId ? "" : "No community selected"
   );

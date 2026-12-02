@@ -12,9 +12,9 @@ function PageLayout() {
   const [avatarId, setAvatarId] = useState(null);
 
   const fallbackName =
-  session?.user?.user_metadata?.username ||
-  session?.user?.email ||
-  "";
+    session?.user?.user_metadata?.username ||
+    session?.user?.email ||
+    "";
 
   useEffect(() => {
     let active = true;
