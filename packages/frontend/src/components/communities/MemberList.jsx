@@ -71,6 +71,7 @@ export function MemberList({
       if (removeGeneration === generationRef.current) {
         setRemoveError("Failed to remove community member");
       }
+      console.log(error);
     } finally {
       processingRef.current = false;
 
@@ -124,6 +125,7 @@ export function MemberList({
         if (!ignore) {
           setError("Failed to load community members");
         }
+        console.log(error);
       } finally {
         if (!ignore) {
           setLoading(false);
