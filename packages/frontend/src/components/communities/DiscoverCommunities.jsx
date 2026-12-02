@@ -58,6 +58,7 @@ export function DiscoverableCommunities() {
       if (requestGeneration === generationRef.current) {
         setRequestError("Failed to submit join request");
       }
+      console.log(error);
     } finally {
       processingRef.current = false;
 

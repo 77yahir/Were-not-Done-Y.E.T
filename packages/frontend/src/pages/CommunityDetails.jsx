@@ -16,31 +16,41 @@ import { IconLibrary } from "../components/ui/icons";
 function CommunityDetails() {
   const { groupId } = useParams();
   const { currentUserId } = useOutletContext();
+
+  return (
+    <CommunityDetailsContent
+      key={groupId}
+      groupId={groupId}
+      currentUserId={currentUserId}
+    />
+  );
+}
+
+function CommunityDetailsContent({ groupId, currentUserId }) {
   const [activeTab, setActiveTab] = useState("members");
 
   const [permissions, setPermissions] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(Boolean(groupId));
+  const [error, setError] = useState(
+    groupId ? "" : "No community selected"
+  );
   const [community, setCommunity] = useState(null);
-  const [communityLoading, setCommunityLoading] =
-    useState(true);
-  const [communityError, setCommunityError] = useState("");
+  const [communityLoading, setCommunityLoading] = useState(
+    Boolean(groupId)
+  );
+  const [communityError, setCommunityError] = useState(
+    groupId ? "" : "No community selected"
+  );
   const [requesting, setRequesting] = useState(false);
   const [requestError, setRequestError] = useState("");
   const [membersRefreshVersion, setMembersRefreshVersion] =
     useState(0);
 
   useEffect(() => {
-    setActiveTab("members");
-    setRequesting(false);
-    setRequestError("");
+    if (!groupId) return;
     let ignore = false;
 
     async function loadPermissions() {
-      setLoading(true);
-      setPermissions(null);
-      setError("");
-
       try {
         const data = await getMyCommunityPermissions(groupId);
 
@@ -58,13 +68,7 @@ function CommunityDetails() {
       }
     }
 
-    if (groupId) {
-      loadPermissions();
-    } else {
-      setLoading(false);
-      setPermissions(null);
-      setError("No community selected");
-    }
+    loadPermissions();
 
     return () => {
       ignore = true;
@@ -72,11 +76,8 @@ function CommunityDetails() {
   }, [groupId]);
 
   useEffect(() => {
+    if (!groupId) return;
     let ignore = false;
-
-    setCommunity(null);
-    setCommunityLoading(true);
-    setCommunityError("");
 
     async function loadCommunity() {
       try {
@@ -103,13 +104,7 @@ function CommunityDetails() {
       }
     }
 
-    if (groupId) {
-      loadCommunity();
-    } else {
-      setCommunity(null);
-      setCommunityLoading(false);
-      setCommunityError("No community selected");
-    }
+    loadCommunity();
 
     return () => {
       ignore = true;
@@ -220,7 +215,6 @@ function CommunityDetails() {
             {activeTab === "members" && (
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
                 <MemberList
-                  key={groupId}
                   groupId={groupId}
                   permissions={permissions}
                   refreshVersion={membersRefreshVersion}
@@ -242,7 +236,6 @@ function CommunityDetails() {
             {/* Combined community game collection */}
             {activeTab === "library" && (
               <GroupLibrary
-                key={groupId}
                 groupId={groupId}
                 currentUserId={currentUserId}
               />

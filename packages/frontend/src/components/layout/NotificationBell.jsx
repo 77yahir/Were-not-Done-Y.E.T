@@ -102,8 +102,12 @@ function NotificationBell() {
 
     try {
       await deleteNotification(notification.notification_id);
-      setNotifications((prev) => 
-      prev.filter((n) => n.notification_id !== notification.notification_id));
+      setNotifications((prev) =>
+        prev.filter(
+          (n) =>
+            n.notification_id !== notification.notification_id
+        )
+      );
     } catch (err) {
       console.error(err);
       setError("Could not remove notification");

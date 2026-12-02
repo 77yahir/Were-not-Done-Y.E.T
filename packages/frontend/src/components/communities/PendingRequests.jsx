@@ -52,6 +52,7 @@ export function PendingRequests({ groupId, onMemberApproved }) {
       if (reviewGeneration === generationRef.current) {
         setReviewError("Failed to review join request");
       }
+      console.log(error);
     } finally {
       processingRef.current = false;
       if (reviewGeneration === generationRef.current) {
@@ -80,6 +81,7 @@ export function PendingRequests({ groupId, onMemberApproved }) {
         if (!ignore) {
           setError("Failed to load pending join requests");
         }
+        console.log(error);
       } finally {
         if (!ignore) {
           setLoading(false);

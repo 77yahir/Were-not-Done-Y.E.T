@@ -18,12 +18,13 @@ function AddCommunity() {
     setMessage("");
 
     try {
-      const result = await createCommunity(name, description);
+      await createCommunity(name, description);
       setName("");
       setDescription("");
       setMessage("Community created successfully!");
     } catch (error) {
       setMessage("Failed to create community");
+      console.log(error);
     } finally {
       setLoading(false);
     }
