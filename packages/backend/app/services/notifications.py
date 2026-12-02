@@ -36,9 +36,6 @@ def mark_as_read(notification_id: str, access_token: str):
         .execute()
     )
 
-    if not result.data:
-        raise ValueError("Notification not found")
-
     return _require_found(result)
 
 def create_notification(

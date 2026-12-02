@@ -9,3 +9,9 @@ export function markAsRead(notificationId) {
     method: "PATCH"
   });
 }
+
+export function deleteNotification(notificationId) {
+  return apiFetch(`/notifications/${notificationId}`, {
+    method: "DELETE"
+  });
+}

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import {
   getNotifications,
-  markAsRead
+  markAsRead,
+  deleteNotification
 } from "../../services/notifications";
 import {
   BORROWING_CHANGED,
@@ -96,6 +97,19 @@ function NotificationBell() {
     }
   }
 
+  async function handleDelete(notification) {
+    setError(null);
+
+    try {
+      await deleteNotification(notification.notification_id);
+      setNotifications((prev) => 
+      prev.filter((n) => n.notification_id !== notification.notification_id));
+    } catch (err) {
+      console.error(err);
+      setError("Could not remove notification");
+    }
+  }
+
   return (
     <div className="relative">
       <button
@@ -131,10 +145,10 @@ function NotificationBell() {
 
           <ul className="flex flex-col gap-1">
             {notifications.map((n) => (
-              <li key={n.notification_id}>
+              <li key={n.notification_id} className="relative">
                 <button
                   type="button"
-                  className={`flex w-full cursor-pointer items-start gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-parchment-200 ${
+                  className={`flex w-full cursor-pointer items-start gap-2 rounded-lg py-2 pr-9 pl-2.5 text-left text-sm transition-colors hover:bg-parchment-200 ${
                     n.is_read
                       ? "text-ink-500"
                       : "bg-parchment-50 text-ink-900"
@@ -157,6 +171,15 @@ function NotificationBell() {
                     {n.message}
                   </span>
                 </button>
+                {n.type !== "borrow_request" && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(n)}
+                    aria-label="Remove notification"
+                    className="absolute top-1.5 right-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-parchment-300 hover:text-ink-900">
+                    ×
+                  </button>
+                )}
                 {n.type === "borrow_request" &&
                   n.related_borrowing_id && (
                     <div className="flex gap-2 px-2.5 pb-2">
