@@ -57,7 +57,7 @@ function PageLayout() {
 
         if (active) {
           setDisplayName(
-            session.user.user_metadata?.username ||
+            session.user.user_metadata.username ||
               session.user.email ||
               ""
           );

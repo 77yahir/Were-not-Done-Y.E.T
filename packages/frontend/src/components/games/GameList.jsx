@@ -72,11 +72,7 @@ function GameList() {
   if (error) {
     return <ListMessage tone="error">{error}</ListMessage>;
   }
-
-  const visibleGames = games.filter(
-    (game) => game.is_available
-  );
-
+  
   return (
     <>
       {message && (

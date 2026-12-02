@@ -6,7 +6,6 @@ import {
   requestEarlyReturn
 } from "../../services/borrowing";
 
-import { gameSummary } from "../games/gameDetails";
 import GameDetailsModal from "../games/GameDetailsModal";
 import GameRow from "../games/GameRow";
 import GameRows from "../games/GameRows";
