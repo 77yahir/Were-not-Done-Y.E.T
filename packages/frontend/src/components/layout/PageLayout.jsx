@@ -11,6 +11,11 @@ function PageLayout() {
   const [displayName, setDisplayName] = useState("");
   const [avatarId, setAvatarId] = useState(null);
 
+    const fallbackName =
+    session?.user?.user_metadata?.username ||
+    session?.user?.email ||
+    "";
+
   useEffect(() => {
     let active = true;
 
@@ -56,11 +61,7 @@ function PageLayout() {
         console.error("Failed to load navbar username:", error);
 
         if (active) {
-          setDisplayName(
-            session.user.user_metadata.username ||
-              session.user.email ||
-              ""
-          );
+          setDisplayName(fallbackName);
           setAvatarId(null);
         }
       }
@@ -71,7 +72,7 @@ function PageLayout() {
     return () => {
       active = false;
     };
-  }, [session?.user?.id]);
+  }, [session?.user?.id, fallbackName]);
 
   if (session === undefined) {
     return null;
