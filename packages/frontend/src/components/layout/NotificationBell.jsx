@@ -44,7 +44,11 @@ function NotificationBell() {
 
     window.addEventListener("focus", load);
 
-    const interval = window.setInterval(load, 15000);
+    const interval = window.setInterval(() => {
+      if (!document.hidden) {
+        load();
+      }
+    }, 15000);
 
     return () => {
       active = false;
