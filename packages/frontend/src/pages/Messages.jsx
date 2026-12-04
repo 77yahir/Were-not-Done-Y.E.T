@@ -11,6 +11,7 @@ import {
   getCommunityChats,
   getConversations
 } from "../services/messages";
+import { useRealtimeChanges } from "../hooks/useRealtimeChanges";
 
 // How often the lists check for changes, including someone joining
 // or leaving a community
@@ -41,6 +42,16 @@ function Messages() {
   );
   // Loaded on their own so direct messages still work if they fail
   const chatList = usePolledData(getCommunityChats, POLL_MS);
+
+  useRealtimeChanges({
+    table: "messages",
+    onChange: reload
+  });
+
+  useRealtimeChanges({
+    table: "community_messages",
+    onChange: chatList.reload
+  });
 
   const conversations = data?.conversations ?? [];
   const chats = chatList.data?.chats;

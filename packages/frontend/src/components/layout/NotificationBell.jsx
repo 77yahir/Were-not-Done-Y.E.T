@@ -9,6 +9,7 @@ import {
   respondToBorrowRequest
 } from "../../services/borrowing";
 import { IconBell } from "../ui/icons";
+import { supabase } from "../../lib/supabaseClient";
 
 function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
@@ -39,6 +40,25 @@ function NotificationBell() {
     }
 
     load();
+
+    const channel = supabase
+      .channel(`notifications-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications"
+        },
+        () => {
+          load();
+        }
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          load();
+        }
+      });
 
     window.addEventListener(BORROWING_CHANGED, load);
 
@@ -112,6 +132,7 @@ function NotificationBell() {
             n.notification_id !== notification.notification_id
         )
       );
+      void supabase.removeChannel(channel);
     } catch (err) {
       console.error(err);
       setError("Could not remove notification");
