@@ -6,10 +6,17 @@ import GameCard from "./GameCard.jsx";
 import GameDetailsModal from "./GameDetailsModal.jsx";
 import GameGrid from "./GameGrid.jsx";
 import ListMessage from "./ListMessage.jsx";
+import {
+  getLibraryCacheKey,
+  getCachedLibrary,
+  cacheLibrary,
+  clearLibraryCache
+} from "../../services/libraryCache";
 
-function GameList() {
+function GameList({ refreshVersion = 0 }) {
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [removingId, setRemovingId] = useState(null);
@@ -21,6 +28,7 @@ function GameList() {
 
     try {
       await removeGame(libraryItemId);
+      clearLibraryCache();
 
       setGames((current) =>
         current.filter(
@@ -41,19 +49,49 @@ function GameList() {
     let active = true;
 
     async function loadGames() {
+      let cacheKey = null;
+
       try {
-        const result = await getGames();
-        if (active) {
-          setGames(result.games);
+        cacheKey = await getLibraryCacheKey();
+
+        if (!active) return;
+
+        const cached =
+          refreshVersion === 0
+            ? getCachedLibrary(cacheKey)
+            : null;
+
+        if (cached !== null) {
+          setGames(cached);
+          setLoading(false);
+          setRefreshing(true);
         }
+
+        const result = await getGames();
+
+        if (!active) return;
+
+        // Do not save a response under a different session.
+        const currentKey = await getLibraryCacheKey();
+
+        if (!active || currentKey !== cacheKey) {
+          return;
+        }
+
+        cacheLibrary(cacheKey, result.games);
+
+        setGames(result.games);
+        setError("");
       } catch (error) {
         if (active) {
+          clearLibraryCache();
           setError("Failed to load games");
           console.error(error);
         }
       } finally {
         if (active) {
           setLoading(false);
+          setRefreshing(false);
         }
       }
     }
@@ -63,7 +101,7 @@ function GameList() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshVersion]);
 
   if (loading) {
     return <ListMessage>Loading games...</ListMessage>;
@@ -75,6 +113,12 @@ function GameList() {
 
   return (
     <>
+      {refreshing && (
+        <p role="status" className="text-xs text-ink-500">
+          Updating collection...
+        </p>
+      )}
+
       {message && (
         <Notice
           tone={
@@ -99,6 +143,7 @@ function GameList() {
               onOpen={setOpenGame}
               onRemove={handleRemoveGame}
               isRemoving={removingId === game.library_item_id}
+              disabled={refreshing}
             />
           ))}
         </GameGrid>

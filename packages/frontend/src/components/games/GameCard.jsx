@@ -17,7 +17,13 @@ function availabilityPill(isAvailable) {
 }
 
 // One game in My Collection
-function GameCard({ game, onOpen, onRemove, isRemoving }) {
+function GameCard({
+  game,
+  onOpen,
+  onRemove,
+  isRemoving,
+  disabled = false
+}) {
   return (
     <GameTile
       title={game.title}
@@ -28,6 +34,7 @@ function GameCard({ game, onOpen, onRemove, isRemoving }) {
       onRemove={() => onRemove(game.library_item_id)}
       removeLabel={`Remove ${game.title}`}
       isRemoving={isRemoving}
+      disabled={disabled}
     />
   );
 }
