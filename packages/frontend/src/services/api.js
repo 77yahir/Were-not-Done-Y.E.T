@@ -1,16 +1,37 @@
 import { supabase } from "../lib/supabaseClient";
 
-// Where the backend lives. Locally this is blank and Vite's dev server
-// forwards /api to the backend. The deployed frontend is on a different
-// domain from the backend, so its build sets VITE_API_URL to the
-// backend's address
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(
   /\/$/,
   ""
 );
 
+// Share identical GET requests that are already in progress.
+const pendingRequests = new Map();
+
 export function apiUrl(path) {
   return `${API_URL}/api${path}`;
+}
+
+async function executeRequest(path, options, headers) {
+  const response = await fetch(apiUrl(path), {
+    ...options,
+    headers
+  });
+
+  if (!response.ok) {
+    const error = new Error(
+      `API request failed: ${response.status}`
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  return response.json();
 }
 
 export async function apiFetch(path, options = {}) {
@@ -28,28 +49,40 @@ export async function apiFetch(path, options = {}) {
   }
 
   const headers = new Headers(options.headers);
+
   headers.set(
     "Authorization",
     `Bearer ${session.access_token}`
   );
 
-  const response = await fetch(apiUrl(path), {
-    ...options,
+  const method = (options.method ?? "GET").toUpperCase();
+
+  // Never deduplicate mutations or requests with custom options.
+  if (
+    method !== "GET" ||
+    Object.keys(options).some((key) => key !== "method")
+  ) {
+    return executeRequest(path, options, headers);
+  }
+
+  // Keep requests isolated by authenticated session.
+  const requestKey = `${session.access_token}:${path}`;
+
+  if (pendingRequests.has(requestKey)) {
+    return pendingRequests.get(requestKey);
+  }
+
+  const request = executeRequest(
+    path,
+    options,
     headers
+  ).finally(() => {
+    if (pendingRequests.get(requestKey) === request) {
+      pendingRequests.delete(requestKey);
+    }
   });
 
-  if (!response.ok) {
-    const error = new Error(
-      `API request failed: ${response.status}`
-    );
-    // Lets callers react to specific failures, e.g. 409 for a duplicate
-    error.status = response.status;
-    throw error;
-  }
+  pendingRequests.set(requestKey, request);
 
-  if (response.status === 204) {
-    return null;
-  }
-
-  return response.json();
+  return request;
 }
