@@ -154,3 +154,37 @@ def get_community_library(
     ).execute()
 
     return response.data
+
+def update_community(
+    group_id: str,
+    name: str,
+    description: str | None,
+    access_token: str
+):
+    client = get_user_supabase_client(access_token)
+
+    response = client.rpc(
+        "update_community",
+        {
+            "p_group_id": group_id,
+            "p_name": name,
+            "p_description": description
+        }
+    ).execute()
+
+    return response.data
+
+def delete_community(
+    group_id: str,
+    access_token: str
+):
+    client = get_user_supabase_client(access_token)
+
+    response = client.rpc(
+        "delete_community",
+        {
+            "p_group_id": group_id
+        }
+    ).execute()
+
+    return response.data
