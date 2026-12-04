@@ -8,6 +8,7 @@ import {
 import MessageForm from "./MessageForm";
 import MessageLog from "./MessageLog";
 import ThreadHeader from "./ThreadHeader";
+import { useRealtimeChanges } from "../../hooks/useRealtimeChanges";
 
 const POLL_MS = 5000;
 
@@ -23,6 +24,13 @@ function CommunityChatThread({ chat, onChange }) {
     fetchMessages,
     POLL_MS
   );
+
+  useRealtimeChanges({
+    table: "community_messages",
+    filter: `group_id=eq.${groupId}`,
+    enabled: Boolean(groupId),
+    onChange: reload
+  });
 
   const { displayData, handleSend } = useOptimisticMessages(
     data,
