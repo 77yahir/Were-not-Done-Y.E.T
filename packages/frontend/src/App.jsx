@@ -1,19 +1,39 @@
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Navigate,
   Route,
   Routes
 } from "react-router-dom";
-import Boardgames from "./pages/Boardgames";
-import Communities from "./pages/Communities";
-import CommunityDetails from "./pages/CommunityDetails";
-import Friends from "./pages/Friends";
+
 import Landing from "./pages/Landing";
-import Messages from "./pages/Messages";
-import Wishlist from "./pages/Wishlist";
 import PageLayout from "./components/layout/PageLayout";
-import UserProfile from "./pages/UserProfile";
-import Settings from "./pages/Settings";
+
+// Load each page only when the user navigates to it.
+const Boardgames = lazy(() => import("./pages/Boardgames"));
+const Communities = lazy(() => import("./pages/Communities"));
+const CommunityDetails = lazy(
+  () => import("./pages/CommunityDetails")
+);
+const Friends = lazy(() => import("./pages/Friends"));
+const Messages = lazy(() => import("./pages/Messages"));
+const Wishlist = lazy(() => import("./pages/Wishlist"));
+const UserProfile = lazy(() => import("./pages/UserProfile"));
+const Settings = lazy(() => import("./pages/Settings"));
+
+function PageLoading() {
+  return (
+    <div
+      role="status"
+      className="flex min-h-64 flex-col items-center justify-center gap-3 text-parchment-200">
+      <div
+        aria-hidden="true"
+        className="size-8 animate-spin rounded-full border-4 border-parchment-400/30 border-t-parchment-200"
+      />
+      <p className="font-semibold">Loading page...</p>
+    </div>
+  );
+}
 
 function App() {
   return (
@@ -22,33 +42,85 @@ function App() {
         <Route path="/" element={<Landing />} />
 
         <Route element={<PageLayout />}>
-          <Route path="/collection" element={<Boardgames />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/friends" element={<Friends />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route
+            path="/collection"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Boardgames />
+              </Suspense>
+            }
+          />
+
+          <Route
+            path="/wishlist"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Wishlist />
+              </Suspense>
+            }
+          />
+
+          <Route
+            path="/friends"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Friends />
+              </Suspense>
+            }
+          />
+
+          <Route
+            path="/settings"
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Settings />
+              </Suspense>
+            }
+          />
+
           <Route
             path="/communities"
-            element={<Communities />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Communities />
+              </Suspense>
+            }
           />
 
           <Route
             path="/communities/:groupId"
-            element={<CommunityDetails />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <CommunityDetails />
+              </Suspense>
+            }
           />
 
           <Route
             path="/messages/:userId?"
-            element={<Messages />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Messages />
+              </Suspense>
+            }
           />
 
           <Route
             path="/messages/communities/:groupId"
-            element={<Messages />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <Messages />
+              </Suspense>
+            }
           />
 
           <Route
             path="/users/:userId"
-            element={<UserProfile />}
+            element={
+              <Suspense fallback={<PageLoading />}>
+                <UserProfile />
+              </Suspense>
+            }
           />
         </Route>
 
