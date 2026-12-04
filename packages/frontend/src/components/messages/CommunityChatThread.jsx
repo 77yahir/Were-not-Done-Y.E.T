@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { usePolledData } from "../../hooks/usePolledData";
+import { useOptimisticMessages } from "../../hooks/useOptimisticMessages";
 import {
   getCommunityMessages,
   sendCommunityMessage
@@ -8,11 +9,8 @@ import MessageForm from "./MessageForm";
 import MessageLog from "./MessageLog";
 import ThreadHeader from "./ThreadHeader";
 
-// How often an open chat checks for new messages
 const POLL_MS = 5000;
 
-// A community's group chat. Every approved member is in it, so it
-// disappears from the Messages page as soon as someone leaves
 function CommunityChatThread({ chat, onChange }) {
   const { group_id: groupId, name } = chat;
 
@@ -20,15 +18,18 @@ function CommunityChatThread({ chat, onChange }) {
     () => getCommunityMessages(groupId),
     [groupId]
   );
+
   const { data, error, reload } = usePolledData(
     fetchMessages,
     POLL_MS
   );
 
-  async function handleSend(body) {
-    await sendCommunityMessage(groupId, body);
-    await Promise.all([reload(), onChange()]);
-  }
+  const { displayData, handleSend } = useOptimisticMessages(
+    data,
+    (body) => sendCommunityMessage(groupId, body),
+    reload,
+    onChange
+  );
 
   return (
     <section
@@ -37,7 +38,7 @@ function CommunityChatThread({ chat, onChange }) {
       <ThreadHeader name={name} />
 
       <MessageLog
-        data={data}
+        data={displayData}
         error={error}
         emptyText="No messages yet. Say hello to the community!"
         showSenders
