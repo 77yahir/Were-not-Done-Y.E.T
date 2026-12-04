@@ -73,6 +73,8 @@ function NotificationBell() {
     return () => {
       active = false;
 
+      void supabase.removeChannel(channel);
+
       window.clearInterval(interval);
 
       window.removeEventListener(BORROWING_CHANGED, load);
@@ -132,7 +134,6 @@ function NotificationBell() {
             n.notification_id !== notification.notification_id
         )
       );
-      void supabase.removeChannel(channel);
     } catch (err) {
       console.error(err);
       setError("Could not remove notification");
