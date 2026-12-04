@@ -9,6 +9,8 @@ import Notice from "../ui/Notice";
 import MessageForm from "./MessageForm";
 import MessageLog from "./MessageLog";
 import ThreadHeader from "./ThreadHeader";
+import { useOptimisticMessages } from "../../hooks/useOptimisticMessages";
+import { useRealtimeChanges } from "../../hooks/useRealtimeChanges";
 
 // How often an open conversation checks for new messages
 const POLL_MS = 5000;
@@ -29,6 +31,20 @@ function MessageThread({ contact, onChange }) {
     POLL_MS
   );
 
+  useRealtimeChanges({
+    table: "messages",
+    enabled: Boolean(userId),
+    onChange: (payload) => {
+      if (
+        !payload ||
+        payload.new.sender_user_id === userId ||
+        payload.new.recipient_user_id === userId
+      ) {
+        reload();
+      }
+    }
+  });
+
   const newestUnreadId = data?.messages?.findLast(
     (message) => !message.is_mine && !message.read_at
   )?.message_id;
@@ -44,10 +60,12 @@ function MessageThread({ contact, onChange }) {
       .catch(console.error);
   }, [newestUnreadId, userId, reload, onChange]);
 
-  async function handleSend(body) {
-    await sendMessage(userId, body);
-    await Promise.all([reload(), onChange()]);
-  }
+  const { displayData, handleSend } = useOptimisticMessages(
+    data,
+    (body) => sendMessage(userId, body),
+    reload,
+    onChange
+  );
 
   return (
     <section
@@ -56,7 +74,7 @@ function MessageThread({ contact, onChange }) {
       <ThreadHeader name={username} />
 
       <MessageLog
-        data={data}
+        data={displayData}
         error={error}
         emptyText="No messages yet. Say hello!"
       />

@@ -28,13 +28,18 @@ function MessageBubble({ message, showSender }) {
         {message.body}
       </p>
 
-      <time
-        dateTime={message.created_at}
-        className={`mt-1 block text-right text-xs ${
+      <div
+        className={`mt-1 flex items-center justify-end gap-2 text-xs ${
           message.is_mine ? "text-forest-100" : "text-ink-500"
         }`}>
-        {sentAt.toLocaleString([], TIME_FORMAT)}
-      </time>
+        <time dateTime={message.created_at}>
+          {sentAt.toLocaleString([], TIME_FORMAT)}
+        </time>
+
+        {message.pending && (
+          <span className="animate-pulse">Sending...</span>
+        )}
+      </div>
     </div>
   );
 }

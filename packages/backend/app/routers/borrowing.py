@@ -47,8 +47,11 @@ def list_borrowed_games(
     user=Depends(get_current_user),
     credentials: HTTPAuthorizationCredentials = Depends(bearer)
 ):
-    return get_my_borrowed_games(credentials.credentials)
-
+    return get_my_borrowed_games(
+        access_token=credentials.credentials,
+        user_id=str(user.id)
+    )
+    
 @router.get("/lending")
 def list_my_lending(
     user=Depends(get_current_user),

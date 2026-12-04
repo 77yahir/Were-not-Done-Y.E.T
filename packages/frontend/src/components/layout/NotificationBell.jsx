@@ -9,6 +9,7 @@ import {
   respondToBorrowRequest
 } from "../../services/borrowing";
 import { IconBell } from "../ui/icons";
+import { supabase } from "../../lib/supabaseClient";
 
 function NotificationBell() {
   const [notifications, setNotifications] = useState([]);
@@ -40,14 +41,39 @@ function NotificationBell() {
 
     load();
 
+    const channel = supabase
+      .channel(`notifications-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications"
+        },
+        () => {
+          load();
+        }
+      )
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          load();
+        }
+      });
+
     window.addEventListener(BORROWING_CHANGED, load);
 
     window.addEventListener("focus", load);
 
-    const interval = window.setInterval(load, 15000);
+    const interval = window.setInterval(() => {
+      if (!document.hidden) {
+        load();
+      }
+    }, 15000);
 
     return () => {
       active = false;
+
+      void supabase.removeChannel(channel);
 
       window.clearInterval(interval);
 

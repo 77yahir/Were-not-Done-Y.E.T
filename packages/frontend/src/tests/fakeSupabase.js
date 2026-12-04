@@ -12,6 +12,25 @@ function announce(event) {
 }
 
 export const fakeSupabase = {
+  // Simulate Realtime subscriptions without opening a WebSocket.
+  channel() {
+    const channel = {
+      on() {
+        return channel;
+      },
+
+      subscribe() {
+        return channel;
+      }
+    };
+
+    return channel;
+  },
+
+  async removeChannel() {
+    return "ok";
+  },
+
   auth: {
     async getSession() {
       return { data: { session }, error: null };

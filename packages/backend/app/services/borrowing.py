@@ -1,8 +1,10 @@
 from app.db.supabase import get_user_supabase_client
 
-def get_my_borrowed_games(access_token: str):
+def get_my_borrowed_games(
+    access_token: str,
+    user_id: str
+):
     client = get_user_supabase_client(access_token)
-    user = client.auth.get_user(access_token).user
 
     result = (
         client.table("borrowing_records")
@@ -15,7 +17,7 @@ def get_my_borrowed_games(access_token: str):
         "max_players, image_url, min_age, avg_playing_time)"
         ")"
         )
-        .eq("borrower_user_id", str(user.id))
+        .eq("borrower_user_id", user_id)
         .order("borrowed_at", desc=True)
         .execute()
     )
