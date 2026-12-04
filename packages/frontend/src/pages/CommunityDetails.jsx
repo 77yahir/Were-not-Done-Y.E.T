@@ -1,17 +1,27 @@
 import { useEffect, useState } from "react";
-import { useParams, useOutletContext } from "react-router-dom";
+import {
+  useParams,
+  useOutletContext,
+  useNavigate
+} from "react-router-dom";
 import { MemberList } from "../components/communities/MemberList";
-import { PendingRequests } from "../components/communities/PendingRequests";
 import CommunityChatLink from "../components/messages/CommunityChatLink";
 import PageHeader from "../components/ui/PageHeader";
-import { IconUsers } from "../components/ui/icons";
 import {
   getMyCommunityPermissions,
   getCommunityDetails,
   requestToJoinCommunity
 } from "../services/communities";
 import GroupLibrary from "../components/communities/GroupLibrary";
-import { IconLibrary } from "../components/ui/icons";
+import {
+  IconLibrary,
+  IconSettings,
+  IconUsers,
+  IconLogOut
+} from "../components/ui/icons";
+import CommunitySettings from "../components/communities/settings/CommunitySettings";
+import LeaveCommunityModal from "../components/communities/LeaveCommunityModal";
+import Button from "../components/ui/Button";
 
 function CommunityDetails() {
   const { groupId } = useParams();
@@ -28,6 +38,9 @@ function CommunityDetails() {
 
 function CommunityDetailsContent({ groupId, currentUserId }) {
   const [activeTab, setActiveTab] = useState("members");
+  const [leaveModalOpen, setLeaveModalOpen] = useState(false);
+
+  const navigate = useNavigate();
 
   const [permissions, setPermissions] = useState(null);
   const [loading, setLoading] = useState(Boolean(groupId));
@@ -43,8 +56,6 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
   );
   const [requesting, setRequesting] = useState(false);
   const [requestError, setRequestError] = useState("");
-  const [membersRefreshVersion, setMembersRefreshVersion] =
-    useState(0);
 
   useEffect(() => {
     if (!groupId) return;
@@ -137,6 +148,30 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
   const showGroupChat =
     !loading && !error && permissions?.status === "approved";
 
+  const isOwner =
+    Boolean(currentUserId) &&
+    community?.created_by_user_id === currentUserId;
+
+  const canManageCommunity =
+    !loading &&
+    !error &&
+    !communityLoading &&
+    !communityError &&
+    Boolean(community) &&
+    permissions?.status === "approved" &&
+    (isOwner || permissions.can_review_requests);
+
+  const canLeaveCommunity =
+    !loading &&
+    !error &&
+    !communityLoading &&
+    !communityError &&
+    Boolean(community) &&
+    Boolean(currentUserId) &&
+    !isOwner &&
+    permissions?.status === "approved" &&
+    ["member", "admin"].includes(permissions.role);
+
   return (
     <div>
       <PageHeader
@@ -152,7 +187,19 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
         icon={<IconUsers className="size-8" />}
         action={
           showGroupChat && (
-            <CommunityChatLink groupId={groupId} />
+            <div className="flex flex-wrap items-center gap-2">
+              <CommunityChatLink groupId={groupId} />
+
+              {canLeaveCommunity && (
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={() => setLeaveModalOpen(true)}>
+                  <IconLogOut className="size-5" />
+                  Leave Community
+                </Button>
+              )}
+            </div>
           )
         }
       />
@@ -209,28 +256,41 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
                 <IconLibrary className="size-5" />
                 Group Library
               </button>
-            </div>
 
-            {/* Community members and pending requests */}
-            {activeTab === "members" && (
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-                <MemberList
-                  groupId={groupId}
-                  permissions={permissions}
-                  refreshVersion={membersRefreshVersion}
-                />
+              {canManageCommunity && (
+                <button
+                  type="button"
+                  aria-pressed={activeTab === "settings"}
+                  onClick={() => setActiveTab("settings")}
+                  className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-3 font-bold transition-colors ${
+                    activeTab === "settings"
+                      ? "bg-wood-700 text-parchment-50"
+                      : "text-wood-700 hover:bg-parchment-200"
+                  }`}>
+                  <IconSettings className="size-5" />
+                  Settings
+                </button>
+              )}
 
-                {permissions.can_review_requests && (
-                  <PendingRequests
-                    groupId={groupId}
-                    onMemberApproved={() =>
-                      setMembersRefreshVersion(
-                        (version) => version + 1
-                      )
-                    }
+              {/* Community settings */}
+              {activeTab === "settings" &&
+                canManageCommunity && (
+                  <CommunitySettings
+                    community={community}
+                    permissions={permissions}
+                    currentUserId={currentUserId}
+                    onUpdated={setCommunity}
                   />
                 )}
-              </div>
+            </div>
+
+            {/* Community members */}
+            {activeTab === "members" && (
+              <MemberList
+                groupId={groupId}
+                permissions={permissions}
+                managementEnabled={false}
+              />
             )}
 
             {/* Combined community game collection */}
@@ -261,6 +321,15 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
           className="rounded-xl border border-berry-600/40 bg-berry-100 px-4 py-3 text-sm font-bold text-berry-700">
           {error}
         </p>
+      )}
+      {canLeaveCommunity && leaveModalOpen && (
+        <LeaveCommunityModal
+          community={community}
+          onClose={() => setLeaveModalOpen(false)}
+          onLeft={() =>
+            navigate("/communities", { replace: true })
+          }
+        />
       )}
     </div>
   );

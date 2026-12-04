@@ -1,7 +1,5 @@
 from pydantic import BaseModel, StringConstraints
-from typing import Annotated
-from pydantic import BaseModel
-from typing import Literal
+from typing import Annotated, Literal
 
 class CommunityCreate(BaseModel):
     name: Annotated[
@@ -12,6 +10,24 @@ class CommunityCreate(BaseModel):
         )
     ]
     description: str | None = None
+    
+class CommunityUpdate(BaseModel):
+    name: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=1,
+            max_length=75
+        )
+    ]
+
+    description: Annotated[
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            max_length=1000
+        )
+    ] | None = None
     
 class JoinRequestReview(BaseModel):
     decision: Literal["approved", "rejected"]

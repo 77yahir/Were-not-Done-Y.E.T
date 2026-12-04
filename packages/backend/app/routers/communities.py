@@ -3,8 +3,29 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from uuid import UUID
 
 from app.core.auth import get_current_user
-from app.schemas.communities import CommunityCreate, JoinRequestReview
-from app.services.communities import create_community, review_join_request, get_pending_join_requests, get_my_community_permissions, remove_community_member, get_community_members, get_my_communities, get_discoverable_communities, request_to_join_community, get_community_details, get_community_library
+from app.schemas.communities import (
+    CommunityCreate,
+    CommunityUpdate,
+    JoinRequestReview
+)
+from app.services.communities import (
+    create_community,
+    review_join_request,
+    get_pending_join_requests,
+    get_my_community_permissions,
+    remove_community_member,
+    get_community_members,
+    get_my_communities,
+    get_discoverable_communities,
+    request_to_join_community,
+    get_community_details,
+    get_community_library,
+    update_community,
+    delete_community,
+    leave_community,
+    appoint_community_admin,
+    demote_community_admin,
+)
 from postgrest.exceptions import APIError
 
 router = APIRouter(prefix="/api/communities", tags=["Communities"])
@@ -268,6 +289,185 @@ def get_community_library_endpoint(
             ) from error
 
         raise
+    
+@router.patch("/{group_id}")
+def update_community_endpoint(
+    group_id: UUID,
+    data: CommunityUpdate,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        update_community(
+            group_id=str(group_id),
+            name=data.name,
+            description=data.description,
+            access_token=credentials.credentials
+        )
+
+        return {
+            "message": "Community updated successfully"
+        }
+
+    except APIError as error:
+        error_status = {
+            "Not authenticated": 401,
+            "Community not found": 404,
+            "Not authorized to update community": 403,
+            "Invalid community name": 400,
+            "Community description is too long": 400
+        }
+
+        status = error_status.get(error.message)
+
+        if status is not None:
+            raise HTTPException(
+                status_code=status,
+                detail=error.message
+            ) from error
+
+        raise
+
+@router.delete("/{group_id}")
+def delete_community_endpoint(
+    group_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        delete_community(
+            group_id=str(group_id),
+            access_token=credentials.credentials
+        )
+
+        return {
+            "message": "Community deleted successfully"
+        }
+
+    except APIError as error:
+        error_status = {
+            "Not authenticated": 401,
+            "Community not found": 404,
+            "Not authorized to delete community": 403
+        }
+
+        status = error_status.get(error.message)
+
+        if status is not None:
+            raise HTTPException(
+                status_code=status,
+                detail=error.message
+            ) from error
+
+        raise
+    
+
+@router.delete("/{group_id}/membership/me")
+def leave_community_endpoint(
+    group_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        leave_community(
+            group_id=str(group_id),
+            access_token=credentials.credentials
+        )
+
+        return {
+            "message": "Community left successfully"
+        }
+
+    except APIError as error:
+        error_status = {
+            "Not authenticated": 401,
+            "Community not found": 404,
+            "Community owners cannot leave their own community": 403,
+            "You are not an approved member of this community": 403
+        }
+
+        status = error_status.get(error.message)
+
+        if status is not None:
+            raise HTTPException(
+                status_code=status,
+                detail=error.message
+            ) from error
+
+        raise
+
+@router.patch("/{group_id}/members/{user_id}/promote")
+def appoint_community_admin_endpoint(
+    group_id: UUID,
+    user_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        appoint_community_admin(
+            group_id=str(group_id),
+            user_id=str(user_id),
+            access_token=credentials.credentials
+        )
+
+        return {
+            "message": "Member promoted to admin successfully"
+        }
+
+    except APIError as error:
+        error_status = {
+            "Not authenticated": 401,
+            "Only the creator can appoint admins": 403,
+            "User must be an approved regular member": 400
+        }
+
+        status = error_status.get(error.message)
+
+        if status is not None:
+            raise HTTPException(
+                status_code=status,
+                detail=error.message
+            ) from error
+
+        raise
+    
+@router.patch("/{group_id}/members/{user_id}/demote")
+def demote_community_admin_endpoint(
+    group_id: UUID,
+    user_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        demote_community_admin(
+            group_id=str(group_id),
+            user_id=str(user_id),
+            access_token=credentials.credentials
+        )
+
+        return {
+            "message": "Admin demoted to member successfully"
+        }
+
+    except APIError as error:
+        error_status = {
+            "Not authenticated": 401,
+            "Only the creator can demote admins": 403,
+            "User must be an approved admin": 400
+        }
+
+        status = error_status.get(error.message)
+
+        if status is not None:
+            raise HTTPException(
+                status_code=status,
+                detail=error.message
+            ) from error
+
+        raise
+
+
+
 
     
     
