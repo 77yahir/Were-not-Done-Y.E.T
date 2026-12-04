@@ -14,7 +14,8 @@ function GameTile({
   onOpen,
   onRemove,
   removeLabel,
-  isRemoving
+  isRemoving,
+  disabled = false
 }) {
   const content = (
     <>
@@ -61,7 +62,7 @@ function GameTile({
         <button
           type="button"
           onClick={onOpen}
-          disabled={isRemoving}
+          disabled={isRemoving || disabled}
           aria-haspopup="dialog"
           className="flex flex-1 cursor-pointer flex-col items-start rounded-[11px] text-left disabled:cursor-default">
           {content}
