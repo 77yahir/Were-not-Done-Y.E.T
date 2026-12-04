@@ -188,3 +188,16 @@ def delete_community(
     ).execute()
 
     return response.data
+
+def leave_community(
+    group_id: str,
+    access_token: str
+):
+    client = get_user_supabase_client(access_token)
+
+    response = client.rpc(
+        "leave_community",
+        {"p_group_id": group_id}
+    ).execute()
+
+    return response.data

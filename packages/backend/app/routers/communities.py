@@ -357,6 +357,42 @@ def delete_community_endpoint(
             ) from error
 
         raise
+    
+
+@router.delete("/{group_id}/membership/me")
+def leave_community_endpoint(
+    group_id: UUID,
+    user=Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer)
+):
+    try:
+        leave_community(
+            group_id=str(group_id),
+            access_token=credentials.credentials
+        )
+
+        return {
+            "message": "Community left successfully"
+        }
+
+    except APIError as error:
+        error_status = {
+            "Not authenticated": 401,
+            "Community not found": 404,
+            "Community owners cannot leave their own community": 403,
+            "You are not an approved member of this community": 403
+        }
+
+        status = error_status.get(error.message)
+
+        if status is not None:
+            raise HTTPException(
+                status_code=status,
+                detail=error.message
+            ) from error
+
+        raise
+
 
 
 

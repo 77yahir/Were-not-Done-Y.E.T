@@ -102,3 +102,9 @@ export function deleteCommunity(groupId) {
     method: "DELETE"
   });
 }
+
+export function leaveCommunity(groupId) {
+  return apiFetch(`/communities/${groupId}/membership/me`, {
+    method: "DELETE"
+  });
+}
