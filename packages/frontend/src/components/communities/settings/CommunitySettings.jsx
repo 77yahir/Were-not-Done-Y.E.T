@@ -117,7 +117,10 @@ export default function CommunitySettings({
       )}
 
       {activeModal === "members" && (
-        <Modal title="Manage Members" onClose={handleClose}>
+        <Modal
+          title="Manage Members"
+          onClose={handleClose}
+          size="xl">
           <MemberList
             groupId={community.group_id}
             permissions={permissions}
@@ -127,7 +130,10 @@ export default function CommunitySettings({
       )}
 
       {activeModal === "requests" && (
-        <Modal title="Join Requests" onClose={handleClose}>
+        <Modal
+          title="Join Requests"
+          onClose={handleClose}
+          size="lg">
           <PendingRequests
             groupId={community.group_id}
             onMemberApproved={() =>

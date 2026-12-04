@@ -3,8 +3,12 @@ import { IconX } from "./icons";
 
 // A parchment pop-up over the dimmed page. Escape, the X and a click
 // outside it all close it. Its body scrolls when it's taller than the
-// screen, while the title stays put
-function Modal({ title, onClose, children }) {
+function Modal({ title, onClose, children, size = "md" }) {
+  const widths = {
+    md: "max-w-md",
+    lg: "max-w-2xl",
+    xl: "max-w-4xl"
+  };
   useEffect(() => {
     function handleKeyDown(e) {
       if (e.key === "Escape") {
@@ -24,7 +28,7 @@ function Modal({ title, onClose, children }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-wood-950/70 p-4 backdrop-blur-[2px]"
       onClick={onClose}>
       <div
-        className="bg-parchment flex max-h-[calc(100vh-2rem)] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-parchment-300 text-ink-900 shadow-panel [--focus-color:var(--color-ink-900)]"
+        className={`bg-parchment flex max-h-[calc(100vh-2rem)] w-full ${widths[size] ?? widths.md} flex-col overflow-hidden rounded-2xl border border-parchment-300 text-ink-900 shadow-panel [--focus-color:var(--color-ink-900)]`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

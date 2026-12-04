@@ -11,7 +11,6 @@ import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import Notice from "../ui/Notice";
 import Panel from "../ui/Panel";
-import Modal from "../ui/Modal";
 import { IconUsers } from "../ui/icons";
 import EmptyState from "./EmptyState";
 import RolePill from "./RolePill";
@@ -60,14 +59,6 @@ export function MemberList({
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to remove ${member.username} from this community?`
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
     processingRef.current = true;
     const removeGeneration = generationRef.current;
 
@@ -87,10 +78,12 @@ export function MemberList({
             currentMember.user_id !== member.user_id
         )
       );
+      setRoleAction(null);
     } catch (error) {
       if (removeGeneration === generationRef.current) {
         setRemovalFailure({ request: loadedRequest });
       }
+      setRoleError("Failed to remove community member");
       console.log(error);
     } finally {
       processingRef.current = false;
@@ -321,7 +314,13 @@ export function MemberList({
                       changingRole ||
                       loading
                     }
-                    onClick={() => handleRemove(member)}>
+                    onClick={() => {
+                      setRoleError("");
+                      setRoleAction({
+                        member,
+                        action: "remove"
+                      });
+                    }}>
                     {removingId === member.user_id
                       ? "Removing..."
                       : "Remove"}
@@ -334,58 +333,73 @@ export function MemberList({
       )}
 
       {roleAction && (
-        <Modal
-          title={
-            roleAction.action === "promote"
-              ? "Promote to Admin"
-              : "Demote to Member"
-          }
-          onClose={() => {
-            if (!changingRole) {
-              setRoleAction(null);
-            }
-          }}>
-          <div className="flex flex-col gap-4">
-            {roleError && (
-              <Notice tone="error">{roleError}</Notice>
-            )}
+        <div
+          role="group"
+          aria-label="Confirm member action"
+          className="flex flex-col gap-4 rounded-xl border border-parchment-400 bg-parchment-100 p-4">
+          <h3 className="font-display text-xl font-bold">
+            {roleAction.action === "remove"
+              ? "Remove Member"
+              : roleAction.action === "promote"
+                ? "Promote to Admin"
+                : "Demote to Member"}
+          </h3>
 
-            <p>
-              Are you sure you want to{" "}
-              {roleAction.action === "promote"
-                ? "promote"
-                : "demote"}{" "}
-              <strong>{roleAction.member.username}</strong>?
-            </p>
+          {roleError && (
+            <Notice tone="error" role="alert">
+              {roleError}
+            </Notice>
+          )}
 
-            <p className="rounded-lg bg-parchment-100 p-3 text-sm text-ink-700">
-              {roleAction.action === "promote"
+          <p>
+            Are you sure you want to {roleAction.action}{" "}
+            <strong>{roleAction.member.username}</strong>?
+          </p>
+
+          <p className="text-sm text-ink-700">
+            {roleAction.action === "remove"
+              ? "This member will lose access to the community library and group chat. They can request to join again later."
+              : roleAction.action === "promote"
                 ? "This member will be able to review join requests and remove regular community members."
                 : "This admin will lose management privileges but remain a member of the community."}
-            </p>
+          </p>
 
-            <div className="flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={changingRole}
-                onClick={() => setRoleAction(null)}>
-                Cancel
-              </Button>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={changingRole || removingId !== null}
+              onClick={() => setRoleAction(null)}>
+              Cancel
+            </Button>
 
-              <Button
-                type="button"
-                disabled={changingRole}
-                onClick={handleRoleChange}>
-                {changingRole
+            <Button
+              type="button"
+              variant={
+                roleAction.action === "remove"
+                  ? "danger"
+                  : "primary"
+              }
+              disabled={changingRole || removingId !== null}
+              onClick={() => {
+                if (roleAction.action === "remove") {
+                  handleRemove(roleAction.member);
+                } else {
+                  handleRoleChange();
+                }
+              }}>
+              {removingId !== null
+                ? "Removing..."
+                : changingRole
                   ? "Updating..."
-                  : roleAction.action === "promote"
-                    ? "Promote"
-                    : "Demote"}
-              </Button>
-            </div>
+                  : roleAction.action === "remove"
+                    ? "Remove Member"
+                    : roleAction.action === "promote"
+                      ? "Promote"
+                      : "Demote"}
+            </Button>
           </div>
-        </Modal>
+        </div>
       )}
     </Panel>
   );
