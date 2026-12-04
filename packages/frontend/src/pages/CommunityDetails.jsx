@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams, useOutletContext } from "react-router-dom";
+import {
+  useParams,
+  useOutletContext,
+  useNavigate
+} from "react-router-dom";
 import { MemberList } from "../components/communities/MemberList";
 import CommunityChatLink from "../components/messages/CommunityChatLink";
 import PageHeader from "../components/ui/PageHeader";
@@ -12,9 +16,12 @@ import GroupLibrary from "../components/communities/GroupLibrary";
 import {
   IconLibrary,
   IconSettings,
-  IconUsers
+  IconUsers,
+  IconLogOut
 } from "../components/ui/icons";
 import CommunitySettings from "../components/communities/settings/CommunitySettings";
+import LeaveCommunityModal from "../components/communities/LeaveCommunityModal";
+import Button from "../components/ui/Button";
 
 function CommunityDetails() {
   const { groupId } = useParams();
@@ -31,6 +38,9 @@ function CommunityDetails() {
 
 function CommunityDetailsContent({ groupId, currentUserId }) {
   const [activeTab, setActiveTab] = useState("members");
+  const [leaveModalOpen, setLeaveModalOpen] = useState(false);
+
+  const navigate = useNavigate();
 
   const [permissions, setPermissions] = useState(null);
   const [loading, setLoading] = useState(Boolean(groupId));
@@ -151,6 +161,17 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
     permissions?.status === "approved" &&
     (isOwner || permissions.can_review_requests);
 
+  const canLeaveCommunity =
+    !loading &&
+    !error &&
+    !communityLoading &&
+    !communityError &&
+    Boolean(community) &&
+    Boolean(currentUserId) &&
+    !isOwner &&
+    permissions?.status === "approved" &&
+    ["member", "admin"].includes(permissions.role);
+
   return (
     <div>
       <PageHeader
@@ -166,7 +187,19 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
         icon={<IconUsers className="size-8" />}
         action={
           showGroupChat && (
-            <CommunityChatLink groupId={groupId} />
+            <div className="flex flex-wrap items-center gap-2">
+              <CommunityChatLink groupId={groupId} />
+
+              {canLeaveCommunity && (
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={() => setLeaveModalOpen(true)}>
+                  <IconLogOut className="size-5" />
+                  Leave Community
+                </Button>
+              )}
+            </div>
           )
         }
       />
@@ -288,6 +321,15 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
           className="rounded-xl border border-berry-600/40 bg-berry-100 px-4 py-3 text-sm font-bold text-berry-700">
           {error}
         </p>
+      )}
+      {canLeaveCommunity && leaveModalOpen && (
+        <LeaveCommunityModal
+          community={community}
+          onClose={() => setLeaveModalOpen(false)}
+          onLeft={() =>
+            navigate("/communities", { replace: true })
+          }
+        />
       )}
     </div>
   );

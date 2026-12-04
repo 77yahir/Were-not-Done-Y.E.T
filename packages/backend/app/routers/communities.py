@@ -21,7 +21,8 @@ from app.services.communities import (
     get_community_details,
     get_community_library,
     update_community,
-    delete_community
+    delete_community,
+    leave_community
 )
 from postgrest.exceptions import APIError
 
