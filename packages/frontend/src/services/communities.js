@@ -108,3 +108,17 @@ export function leaveCommunity(groupId) {
     method: "DELETE"
   });
 }
+
+export function appointCommunityAdmin(groupId, userId) {
+  return apiFetch(
+    `/communities/${groupId}/members/${userId}/promote`,
+    { method: "PATCH" }
+  );
+}
+
+export function demoteCommunityAdmin(groupId, userId) {
+  return apiFetch(
+    `/communities/${groupId}/members/${userId}/demote`,
+    { method: "PATCH" }
+  );
+}

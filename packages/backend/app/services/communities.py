@@ -201,3 +201,37 @@ def leave_community(
     ).execute()
 
     return response.data
+
+def appoint_community_admin(
+    group_id: str,
+    user_id: str,
+    access_token: str
+):
+    client = get_user_supabase_client(access_token)
+
+    response = client.rpc(
+        "appoint_community_admin",
+        {
+            "p_group_id": group_id,
+            "p_user_id": user_id
+        }
+    ).execute()
+
+    return response.data
+
+def demote_community_admin(
+    group_id: str,
+    user_id: str,
+    access_token: str
+):
+    client = get_user_supabase_client(access_token)
+
+    response = client.rpc(
+        "demote_community_admin",
+        {
+            "p_group_id": group_id,
+            "p_user_id": user_id
+        }
+    ).execute()
+
+    return response.data

@@ -2,13 +2,16 @@ import { useState, useEffect, useRef } from "react";
 import { getSession } from "../../services/auth";
 import {
   getCommunityMembers,
-  removeCommunityMember
+  removeCommunityMember,
+  appointCommunityAdmin,
+  demoteCommunityAdmin
 } from "../../services/communities";
 import MessageLink from "../messages/MessageLink";
 import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import Notice from "../ui/Notice";
 import Panel from "../ui/Panel";
+import Modal from "../ui/Modal";
 import { IconUsers } from "../ui/icons";
 import EmptyState from "./EmptyState";
 import RolePill from "./RolePill";
@@ -25,6 +28,9 @@ export function MemberList({
   const [removingId, setRemovingId] = useState(null);
   const [removalFailure, setRemovalFailure] = useState(null);
   const [myUserId, setMyUserId] = useState(null);
+  const [roleAction, setRoleAction] = useState(null);
+  const [changingRole, setChangingRole] = useState(false);
+  const [roleError, setRoleError] = useState("");
 
   const processingRef = useRef(false);
   const generationRef = useRef(0);
@@ -116,6 +122,64 @@ export function MemberList({
     }
 
     return false;
+  }
+
+  function canChangeRole(member) {
+    return (
+      managementEnabled &&
+      permissions?.status === "approved" &&
+      permissions?.role === "owner" &&
+      member.user_id !== myUserId &&
+      ["member", "admin"].includes(member.role)
+    );
+  }
+
+  async function handleRoleChange() {
+    if (!roleAction || processingRef.current) {
+      return;
+    }
+
+    processingRef.current = true;
+    const generation = generationRef.current;
+
+    const { member, action } = roleAction;
+
+    setChangingRole(true);
+    setRoleError("");
+
+    try {
+      if (action === "promote") {
+        await appointCommunityAdmin(groupId, member.user_id);
+      } else {
+        await demoteCommunityAdmin(groupId, member.user_id);
+      }
+
+      if (generation !== generationRef.current) {
+        return;
+      }
+
+      setMembers((current) =>
+        current.map((item) =>
+          item.user_id === member.user_id
+            ? {
+                ...item,
+                role: action === "promote" ? "admin" : "member"
+              }
+            : item
+        )
+      );
+
+      setRoleAction(null);
+    } catch (error) {
+      console.error(error);
+
+      if (generation === generationRef.current) {
+        setRoleError("Failed to update member role");
+      }
+    } finally {
+      processingRef.current = false;
+      setChangingRole(false);
+    }
   }
 
   useEffect(() => {
@@ -222,11 +286,41 @@ export function MemberList({
                   <MessageLink userId={member.user_id} />
                 )}
 
+                {canChangeRole(member) && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={
+                      changingRole ||
+                      removingId !== null ||
+                      loading
+                    }
+                    onClick={() => {
+                      setRoleError("");
+                      setRoleAction({
+                        member,
+                        action:
+                          member.role === "member"
+                            ? "promote"
+                            : "demote"
+                      });
+                    }}>
+                    {member.role === "member"
+                      ? "Promote to Admin"
+                      : "Demote to Member"}
+                  </Button>
+                )}
+
                 {canRemoveMember(member) && (
                   <Button
                     variant="danger"
                     size="sm"
-                    disabled={removingId !== null || loading}
+                    disabled={
+                      removingId !== null ||
+                      changingRole ||
+                      loading
+                    }
                     onClick={() => handleRemove(member)}>
                     {removingId === member.user_id
                       ? "Removing..."
@@ -237,6 +331,61 @@ export function MemberList({
             </li>
           ))}
         </ul>
+      )}
+
+      {roleAction && (
+        <Modal
+          title={
+            roleAction.action === "promote"
+              ? "Promote to Admin"
+              : "Demote to Member"
+          }
+          onClose={() => {
+            if (!changingRole) {
+              setRoleAction(null);
+            }
+          }}>
+          <div className="flex flex-col gap-4">
+            {roleError && (
+              <Notice tone="error">{roleError}</Notice>
+            )}
+
+            <p>
+              Are you sure you want to{" "}
+              {roleAction.action === "promote"
+                ? "promote"
+                : "demote"}{" "}
+              <strong>{roleAction.member.username}</strong>?
+            </p>
+
+            <p className="rounded-lg bg-parchment-100 p-3 text-sm text-ink-700">
+              {roleAction.action === "promote"
+                ? "This member will be able to review join requests and remove regular community members."
+                : "This admin will lose management privileges but remain a member of the community."}
+            </p>
+
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={changingRole}
+                onClick={() => setRoleAction(null)}>
+                Cancel
+              </Button>
+
+              <Button
+                type="button"
+                disabled={changingRole}
+                onClick={handleRoleChange}>
+                {changingRole
+                  ? "Updating..."
+                  : roleAction.action === "promote"
+                    ? "Promote"
+                    : "Demote"}
+              </Button>
+            </div>
+          </div>
+        </Modal>
       )}
     </Panel>
   );
