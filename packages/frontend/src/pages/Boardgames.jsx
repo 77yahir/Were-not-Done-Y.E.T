@@ -4,6 +4,7 @@ import AddGame from "../components/games/AddGame";
 import GameList from "../components/games/GameList";
 import BorrowedList from "../components/library/BorrowedList";
 import LentOutList from "../components/library/LentOutList";
+import { clearLibraryCache } from "../services/libraryCache";
 
 import {
   IconClock,
@@ -22,6 +23,7 @@ function Boardgames() {
   const [gameAdded, setGameAdded] = useState(false);
 
   function handleGameAdded() {
+    clearLibraryCache();
     setGameAdded(true);
     setListKey((key) => key + 1);
   }
@@ -34,6 +36,7 @@ function Boardgames() {
         path.endsWith("/decision") ||
         path.endsWith("/return")
       ) {
+        clearLibraryCache();
         setListKey((key) => key + 1);
       }
     }
@@ -73,7 +76,7 @@ function Boardgames() {
             <Notice tone="success">Game added!</Notice>
           )}
 
-          <GameList key={listKey} />
+          <GameList key={listKey} refreshVersion={listKey} />
         </Panel>
 
         {/* Borrowing and loan management */}

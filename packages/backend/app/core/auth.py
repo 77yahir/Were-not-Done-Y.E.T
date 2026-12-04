@@ -1,4 +1,3 @@
-
 import os
 from dataclasses import dataclass
 from functools import lru_cache
@@ -13,6 +12,7 @@ from fastapi.security import (
 )
 
 from app.db.supabase import get_supabase_client
+from time import perf_counter
 
 bearer_scheme = HTTPBearer()
 
@@ -74,6 +74,7 @@ def get_current_user(
     ),
 ):
     token = credentials.credentials
+    started = perf_counter()
 
     try:
         supabase_url = os.getenv(
@@ -101,3 +102,7 @@ def get_current_user(
             detail="Invalid or expired authentication token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+        
+    finally:
+        elapsed = (perf_counter() - started) * 1000
+        print(f"Authentication: {elapsed:.2f} ms")
