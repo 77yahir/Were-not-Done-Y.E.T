@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { useParams, useOutletContext } from "react-router-dom";
 import { MemberList } from "../components/communities/MemberList";
-import { PendingRequests } from "../components/communities/PendingRequests";
 import CommunityChatLink from "../components/messages/CommunityChatLink";
 import PageHeader from "../components/ui/PageHeader";
-import { IconUsers } from "../components/ui/icons";
 import {
   getMyCommunityPermissions,
   getCommunityDetails,
   requestToJoinCommunity
 } from "../services/communities";
 import GroupLibrary from "../components/communities/GroupLibrary";
-import { IconLibrary } from "../components/ui/icons";
+import {
+  IconLibrary,
+  IconSettings,
+  IconUsers
+} from "../components/ui/icons";
+import CommunitySettings from "../components/communities/settings/CommunitySettings";
 
 function CommunityDetails() {
   const { groupId } = useParams();
@@ -43,8 +46,6 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
   );
   const [requesting, setRequesting] = useState(false);
   const [requestError, setRequestError] = useState("");
-  const [membersRefreshVersion, setMembersRefreshVersion] =
-    useState(0);
 
   useEffect(() => {
     if (!groupId) return;
@@ -137,6 +138,19 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
   const showGroupChat =
     !loading && !error && permissions?.status === "approved";
 
+  const isOwner =
+    Boolean(currentUserId) &&
+    community?.created_by_user_id === currentUserId;
+
+  const canManageCommunity =
+    !loading &&
+    !error &&
+    !communityLoading &&
+    !communityError &&
+    Boolean(community) &&
+    permissions?.status === "approved" &&
+    (isOwner || permissions.can_review_requests);
+
   return (
     <div>
       <PageHeader
@@ -209,28 +223,41 @@ function CommunityDetailsContent({ groupId, currentUserId }) {
                 <IconLibrary className="size-5" />
                 Group Library
               </button>
-            </div>
 
-            {/* Community members and pending requests */}
-            {activeTab === "members" && (
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-                <MemberList
-                  groupId={groupId}
-                  permissions={permissions}
-                  refreshVersion={membersRefreshVersion}
-                />
+              {canManageCommunity && (
+                <button
+                  type="button"
+                  aria-pressed={activeTab === "settings"}
+                  onClick={() => setActiveTab("settings")}
+                  className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-3 font-bold transition-colors ${
+                    activeTab === "settings"
+                      ? "bg-wood-700 text-parchment-50"
+                      : "text-wood-700 hover:bg-parchment-200"
+                  }`}>
+                  <IconSettings className="size-5" />
+                  Settings
+                </button>
+              )}
 
-                {permissions.can_review_requests && (
-                  <PendingRequests
-                    groupId={groupId}
-                    onMemberApproved={() =>
-                      setMembersRefreshVersion(
-                        (version) => version + 1
-                      )
-                    }
+              {/* Community settings */}
+              {activeTab === "settings" &&
+                canManageCommunity && (
+                  <CommunitySettings
+                    community={community}
+                    permissions={permissions}
+                    currentUserId={currentUserId}
+                    onUpdated={setCommunity}
                   />
                 )}
-              </div>
+            </div>
+
+            {/* Community members */}
+            {activeTab === "members" && (
+              <MemberList
+                groupId={groupId}
+                permissions={permissions}
+                managementEnabled={false}
+              />
             )}
 
             {/* Combined community game collection */}

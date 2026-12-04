@@ -83,3 +83,22 @@ export async function getCommunityDetails(groupId) {
 export function getCommunityLibrary(groupId) {
   return apiFetch(`/communities/${groupId}/library`);
 }
+
+export function updateCommunity(groupId, name, description) {
+  return apiFetch(`/communities/${groupId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name,
+      description
+    })
+  });
+}
+
+export function deleteCommunity(groupId) {
+  return apiFetch(`/communities/${groupId}`, {
+    method: "DELETE"
+  });
+}

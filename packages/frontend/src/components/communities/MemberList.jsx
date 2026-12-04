@@ -17,7 +17,8 @@ import { Link } from "react-router-dom";
 export function MemberList({
   groupId,
   permissions,
-  refreshVersion = 0
+  refreshVersion = 0,
+  managementEnabled = true
 }) {
   const [members, setMembers] = useState([]);
   const [loadedRequest, setLoadedRequest] = useState(null);
@@ -93,7 +94,10 @@ export function MemberList({
   }
 
   function canRemoveMember(member) {
-    if (!permissions?.can_review_requests) {
+    if (
+      !managementEnabled ||
+      !permissions?.can_review_requests
+    ) {
       return false;
     }
 
