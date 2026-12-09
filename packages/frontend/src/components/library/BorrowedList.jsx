@@ -4,6 +4,7 @@ import {
   requestGameReturn
 } from "../../services/borrowing";
 import GameDetailsModal from "../games/GameDetailsModal";
+import { hideImage } from "../games/gameDetails";
 import ListMessage from "../games/ListMessage";
 import { IconMeeple } from "../ui/icons";
 import Button from "../ui/Button";
@@ -115,8 +116,19 @@ function BorrowedList({ statuses = ["active", "overdue"] }) {
           <li
             key={b.borrowing_id}
             className="flex items-center gap-3 rounded-lg border border-parchment-300 bg-parchment-50 px-3 py-2 shadow-sm shadow-black/5">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-parchment-200 text-wood-500">
+            {/* The meeple shows when a game has no picture, or its
+                picture fails to load and hides itself */}
+            <span className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-parchment-200 text-wood-500">
               <IconMeeple className="size-5" />
+              {b.library_item?.board_game?.image_url && (
+                <img
+                  src={b.library_item.board_game.image_url}
+                  alt=""
+                  loading="lazy"
+                  onError={hideImage}
+                  className="absolute inset-0 size-full bg-parchment-200 object-contain"
+                />
+              )}
             </span>
 
             <button
