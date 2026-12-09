@@ -1,4 +1,13 @@
+from postgrest.exceptions import APIError
+
 from app.db.supabase import get_user_supabase_client
+
+# Postgres "object in use" code, raised when a game is lent out
+# or has a pending request
+GAME_IN_USE_CODE = "55006"
+
+class GameInUseError(Exception):
+    pass
 
 def add_game_to_library(
     title: str,
@@ -36,12 +45,17 @@ def remove_game_from_library(library_item_id: str, access_token: str):
 
     client = get_user_supabase_client(access_token)
 
-    response = (
-        client.table("library_items")
-        .delete()
-        .eq("library_item_id", library_item_id)
-        .execute()
-    )
+    try:
+        response = (
+            client.table("library_items")
+            .delete()
+            .eq("library_item_id", library_item_id)
+            .execute()
+        )
+    except APIError as error:
+        if error.code == GAME_IN_USE_CODE:
+            raise GameInUseError(error.message) from error
+        raise
 
     if not response.data:
         raise ValueError("Game not found or removal not allowed")

@@ -18,13 +18,13 @@ function GameList({ refreshVersion = 0 }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState(null);
   const [removingId, setRemovingId] = useState(null);
   const [openGame, setOpenGame] = useState(null);
 
   async function handleRemoveGame(libraryItemId) {
     setRemovingId(libraryItemId);
-    setMessage("");
+    setNotice(null);
 
     try {
       await removeGame(libraryItemId);
@@ -36,9 +36,18 @@ function GameList({ refreshVersion = 0 }) {
         )
       );
 
-      setMessage("Game removed successfully");
+      setNotice({
+        tone: "success",
+        text: "Game removed successfully"
+      });
     } catch (error) {
-      setMessage("Failed to remove game");
+      setNotice({
+        tone: "error",
+        text:
+          error.status === 409
+            ? "You can't remove a game while it's lent out or has a pending borrow request"
+            : "Failed to remove game"
+      });
       console.error(error);
     } finally {
       setRemovingId(null);
@@ -119,15 +128,8 @@ function GameList({ refreshVersion = 0 }) {
         </p>
       )}
 
-      {message && (
-        <Notice
-          tone={
-            message === "Failed to remove game"
-              ? "error"
-              : "success"
-          }>
-          {message}
-        </Notice>
+      {notice && (
+        <Notice tone={notice.tone}>{notice.text}</Notice>
       )}
 
       {games.length === 0 ? (

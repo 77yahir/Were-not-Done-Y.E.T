@@ -5,7 +5,12 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.core.auth import get_current_user
 from app.schemas.games import LibraryItemCreate
 from app.services.bgg import BoardGameSearchError, search_board_games, get_board_game
-from app.services.games import add_game_to_library, remove_game_from_library, get_library
+from app.services.games import (
+    GameInUseError,
+    add_game_to_library,
+    remove_game_from_library,
+    get_library,
+)
 
 router = APIRouter(prefix="/api/games", tags=["Games"])
 
@@ -81,6 +86,12 @@ def delete_game(
         )
 
         return {"message": "Game removed successfully"}
+
+    except GameInUseError:
+        raise HTTPException(
+            status_code=409,
+            detail="Game is lent out or has a pending request"
+        )
 
     except ValueError:
         raise HTTPException(
