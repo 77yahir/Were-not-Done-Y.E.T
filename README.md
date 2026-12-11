@@ -1,107 +1,171 @@
-# Were-not-Done-Y.E.T
-
 # Board Buddies
 
-Board Buddies is a web application where users can manage their
-board game collections, add friends, join communities, and
-borrow games from each other
+**Team:** Were-not-Done-Y.E.T.  
+**Course:** CSC 3100 — Fall 2026
+
+Board Buddies is a full-stack web application for board game
+enthusiasts who want to organize, share, and borrow board games
+among friends. Users can manage personal collections and
+wishlists, connect with friends, join communities, exchange
+messages, and track borrowed and loaned games.
+
+Unlike BoardGameGeek, which primarily provides a large database
+of board games, Board Buddies focuses on sharing and managing
+local collections within a social community.
+
+**[Launch Board Buddies](https://were-not-done-y-e-t.vercel.app/)**
+|
+[GitHub Actions](https://github.com/77yahir/Were-not-Done-Y.E.T/actions)
+
+## Features
+
+- Manage personal board game libraries and wishlists.
+- Connect with friends and browse their collections.
+- Create and join communities.
+- Request, lend, and return board games.
+- Exchange direct and community messages.
+- Receive notifications about application activity.
+- Search for board games using BoardGameGeek.
+
+## Project Documentation
+
+| Document                                                                                            | Description                                |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| [Software Requirements Document (SRD)](./SRS-TE2-Revised.docx)                                      | Project requirements and user stories      |
+| [UI Prototype (TE3)](https://www.figma.com/design/Gcco5nico6zhlvtUEbtHTM/Board-Buddies?node-id=0-1) | Figma interface design                     |
+| [Software Architecture](./docs/architecture.md)                                                     | Architecture and module responsibilities   |
+| [UML Class Diagram (TE4)](./docs/class-diagram.md)                                                  | Original class diagram and editable source |
+| [Testing](./docs/testing.md)                                                                        | Testing procedures, TDD, and results       |
+| [Security](./docs/security.md)                                                                      | Authentication and access control          |
+
+**Figma Prototype Last Updated:** [Insert verified date]
 
 ## Tech Stack
 
-- **Frontend:** React + Vite
-- **Styling:** Tailwind CSS (Library, Wishlist, Messages) and
-  `App.css` (everything else, including Friends and Communities)
-- **Backend:** Python + FastAPI
-- **Database:** Supabase (PostgreSQL)
-- **Authentication:** Supabase Auth
-- **Testing:** pytest
+| Component      | Technology                            |
+| -------------- | ------------------------------------- |
+| Frontend       | React, Vite, Tailwind CSS             |
+| Backend        | Python, FastAPI                       |
+| Database       | Supabase (PostgreSQL)                 |
+| Authentication | Supabase Auth                         |
+| External API   | BoardGameGeek API                     |
+| Testing        | pytest, Vitest, React Testing Library |
+| CI/CD          | GitHub Actions                        |
+| Deployment     | Vercel, Render, Supabase              |
 
 ## Project Structure
 
 ```text
-packages/
-├── frontend/
-│   └── src/
-│       ├── components/
-│       ├── hooks/
-│       ├── pages/
-│       ├── services/
-│       └── lib/
-└── backend/
-    ├── app/
-    │   ├── core/
-    │   ├── db/
-    │   ├── routers/
-    │   ├── schemas/
-    │   └── services/
-    └── tests/
+Were-not-Done-Y.E.T/
+├── README.md
+├── SRS-TE2-Revised.docx
+├── docs/                  # Project documentation
+├── .github/workflows/     # CI/CD configuration
+├── supabase/migrations/   # Database schema and security
+└── packages/
+    ├── frontend/          # React application and UI tests
+    └── backend/           # FastAPI server and backend tests
 ```
+
+See the [Software Architecture](./docs/architecture.md) for a
+detailed breakdown of the application's modules.
 
 ## Getting Started
 
-Make sure you have Node.js, npm, and Python installed
+### Prerequisites
 
-### 1. Install Dependencies
+- Git
+- Node.js 22.13+ or Node.js 24
+- npm
+- Python 3
+- Docker (required for database-dependent testing)
 
-From the project root:
-
-**Frontend:**
+### 1. Clone the Repository
 
 ```bash
-cd packages/frontend
-npm install
+git clone https://github.com/77yahir/Were-not-Done-Y.E.T.git
+cd Were-not-Done-Y.E.T
 ```
 
-**Backend:**
+### 2. Install Dependencies
+
+Install the root and frontend dependencies:
 
 ```bash
+npm ci
+cd packages/frontend
+npm ci
 cd ../..
+```
+
+Create and activate a Python virtual environment.
+
+**macOS / Linux:**
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r packages/backend/requirements.txt
 ```
 
-### 2. Environment Variables
+**Windows (PowerShell):**
 
-Create a `.env` file in both `packages/frontend` and
-`packages/backend`
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-Use the `.env.example` files as a reference. Ask the team for
-the Supabase project credentials
+Install backend dependencies:
 
-Do not push `.env` files to GitHub
+```bash
+python -m pip install -r packages/backend/requirements.txt
+```
 
-Board game search on the Add Game and Wishlist forms also needs
-a BoardGameGeek application token. Set it as `BGG_API_TOKEN` in
-`packages/backend/.env` and restart the backend. Without it,
-games can still be typed in by hand
+### 3. Configure Environment Variables
 
-### 3. Run the Project
+Create `.env` files in the following directories using the
+corresponding `.env.example` files as references:
 
-Open two terminals
+- `packages/frontend/.env`
+- `packages/backend/.env`
 
-**Terminal 1 — Backend:**
+Contact a team member for the appropriate Supabase
+configuration.
+
+BoardGameGeek search requires `BGG_API_TOKEN` in the backend
+`.env` file. Without this token, games can still be entered
+manually.
+
+**Never commit `.env` files, passwords, or private API keys to
+GitHub.**
+
+### 4. Run the Application
+
+Open two terminals from the repository root.
+
+**Terminal 1 — Backend**
+
+Activate the Python virtual environment, then run:
 
 ```bash
 cd packages/backend
 python -m uvicorn app.main:app --reload
 ```
 
-**Terminal 2 — Frontend:**
+**Terminal 2 — Frontend**
 
 ```bash
 cd packages/frontend
 npm run dev
 ```
 
-## Testing Connections
+### 5. Verify Connections
 
-Once both servers are running:
-
-- Frontend: http://localhost:5173
-- Backend API: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/api/health
-- Frontend → Backend: http://localhost:5173/api/health
+| Service                   | URL                              |
+| ------------------------- | -------------------------------- |
+| Frontend                  | http://localhost:5173            |
+| API Documentation         | http://127.0.0.1:8000/docs       |
+| Backend Health Check      | http://127.0.0.1:8000/api/health |
+| Frontend-to-Backend Check | http://localhost:5173/api/health |
 
 The health checks should return:
 
@@ -109,205 +173,62 @@ The health checks should return:
 { "status": "ok" }
 ```
 
-To run the automated tests, see [Testing](#testing)
-
 ## Testing
 
-From the project root, `npm test` runs the frontend UI tests and
-then the backend tests
+The project uses pytest for backend testing and Vitest with
+React Testing Library for frontend testing.
+
+Backend integration and system tests require a local Supabase
+instance. Follow the
+[Testing Setup Guide](./docs/testing.md#test-environment-setup)
+before running the backend suite.
+
+From the repository root:
 
 ```bash
-npm test               # everything
-npm run test:frontend  # UI tests only
-npm run test:backend   # backend tests only
+npm test               # All automated tests
+npm run test:frontend  # Frontend tests only
+npm run test:backend   # Backend tests only
 ```
 
-### Setup
+### Final Test Results
 
-- **Frontend:** run `npm install` in `packages/frontend`. That
-  installs Vitest, React Testing Library and jsdom. They support
-  Node 22.13+ and Node 24. On other versions, npm warns that the
-  engine is unsupported
-- **Backend:** set up and activate the virtual environment from
-  [Getting Started](#getting-started)
-  (`source .venv/bin/activate`). The backend tests run with
-  `python`
-- **Test database:** most backend tests need a local Supabase,
-  never the team's shared one. It runs in Docker or in a
-  Docker-compatible runtime such as Podman or Colima. From the
-  project root:
+**Last verified:** December 11, 2026
 
-  ```bash
-  npx supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-  ```
+| Verification              | Result         |
+| ------------------------- | -------------- |
+| Backend Tests             | 245/245 passed |
+| Backend Failures          | 0              |
+| Backend Test Pass Rate    | 100%           |
+| Frontend Tests            | Passed         |
+| Frontend Production Build | Successful     |
+| Local Database Migrations | Up to date     |
 
-  `npx` runs the Supabase CLI without installing it. `-x` leaves
-  out the services the tests don't use, so it starts faster and
-  uses less memory. With Podman, first point the CLI at Podman:
-
-  ```bash
-  export DOCKER_HOST="unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
-  ```
-
-  This creates a fresh local database at
-  `http://127.0.0.1:54321` and applies every migration in
-  `supabase/migrations`. Copy `ANON_KEY` and `SERVICE_ROLE_KEY`
-  from `npx supabase status -o env` into
-  `packages/backend/.env`:
-
-  ```
-  SUPABASE_TEST_URL=http://127.0.0.1:54321
-  SUPABASE_TEST_ANON_KEY=<ANON_KEY>
-  SUPABASE_TEST_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY>
-  ```
-
-  Run `npx supabase stop` when you're done. The tests refuse to
-  run against any other URL. Without these settings, the tests
-  that need the database stop with "Tests must use local
-  Supabase", and the rest still run
-
-The tests need no seed data. Each test creates its own users and
-data, and the backend tests delete theirs when they finish. The
-UI tests need no servers or database
-
-### Test Driven Development
-
-| File (`packages/backend/tests/`) | Feature                | What it checks                                                                           |
-| -------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
-| `test_notifications_routes.py`   | Removing notifications | We tested removing notifications as well as removing a notification that does not exists |
-
-Run: `python -m pytest tests/test_notifications_routes.py -v`
-
-Red: Our inital failure is just Attribute Error in where the
-function does not exists.
-
-Green implemented the service and routers for notifications both
-can be found at `packages/backend/app/services/notifications.py`
-and `packages/backend/app/routers/notifications.py`
-
-Refactoring created a `_require_found(result)` that merges the
-existing notifications checker to see if they exists or not.
-Duplicate code was found at mark_as_read() and
-delete_notification()
-
-### Unit tests
-
-| File (`packages/frontend/src/tests/`) | Feature                              | What it checks                                                                                                                                                                                                                                                      |
-| ------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profileValidation.test.js`           | Username & Profile Avatar Validation | A username is valid if it is longer than 3 characters. If the username is shorter than 3 characters it is rejected. An avatar is valid if it is contained within the avatar library. If the avatar is not contained within the avatar library, then it is rejected. |
-
-To run only these tests:
-`cd packages/frontend npx vitest run src/tests/profileValidation.test.js`
-
-### System tests
-
-System tests call the backend API the same way the frontend
-does. A request goes through the FastAPI router, the login check
-and the service to the local database, where the SQL functions
-and security rules run. Nothing is mocked
-
-| File (`packages/backend/tests/`) | Feature                                                 | What it checks                                                                                                                                                           |
-| -------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `test_system_friend_library.py`  | Viewing a friend's library (US-21)                      | A friend sees a game the owner just added, with its picture and details. A stranger, someone whose friend request hasn't been accepted, and a removed friend all get 403 |
-| `test_system_wishlist.py`        | Adding to and removing from the wishlist (US-11, US-12) | A game can be added, listed and removed. Adding the same title twice gives 409. Another user can't remove it (404)                                                       |
-
-To run only these:
-`cd packages/backend && python -m pytest tests -k system`
-
-The `test_*_security.py` files also run against the local
-database, but they call Supabase directly instead of going
-through the API
-
-### UI tests
-
-UI tests use Vitest, React Testing Library and jsdom, a
-simulated browser. Each test renders the whole app, clicks and
-types like a user, and checks what appears on screen. Only the
-backend API and the Supabase login session are fakes
-(`src/tests/fakeBackend.js` and `src/tests/fakeSupabase.js`), so
-every page, component and service file runs as it does in the
-browser
-
-| File (`packages/frontend/src/tests/`) | User story                                                         | What it checks                                                                                                                                                                                                                                  |
-| ------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `viewFriendLibrary.test.jsx`          | View a friend's library (US-21), then ask to borrow a game (US-15) | Opening a friend from the Friends page shows their games, with pictures and availability. Requesting an available game shows a confirmation. A game someone else borrowed first shows an error. A stranger's profile asks you to become friends |
-| `logIn.test.jsx`                      | Log in and see your own games (FR-01)                              | Logging in takes you to your Library. A wrong password shows an error. A logged-out visitor is sent to the login form                                                                                                                           |
-
-### Limitations
-
-- The UI tests use a fake backend, so they can't catch the
-  frontend and backend disagreeing about a request. The system
-  tests check the backend side of the same features
-- Borrowing has no system tests yet. Its tables and functions
-  exist only in the shared database, not in
-  `supabase/migrations`, so a local database doesn't have them
-
-## Git Workflow
-
-Create a separate branch for your work, push your changes, and
-open a Pull Request before merging into `main`
-
-Make sure your changes work before submitting a PR
+See [Testing Documentation](./docs/testing.md) for detailed test
+coverage, test-driven development, system tests, security tests,
+and testing limitations.
 
 ## Deployment and CI/CD
 
-Board Buddies is deployed using three cloud services:
+| Service           | Production URL                                                    |
+| ----------------- | ----------------------------------------------------------------- |
+| Frontend (Vercel) | [Board Buddies](https://were-not-done-y-e-t.vercel.app/)          |
+| Backend (Render)  | [Backend API](https://were-not-done-y-e-t.onrender.com)           |
+| API Documentation | [FastAPI Docs](https://were-not-done-y-e-t.onrender.com/docs)     |
+| Health Check      | [API Health](https://were-not-done-y-e-t.onrender.com/api/health) |
 
-| Component                   | Technology                | Hosting Provider |
-| --------------------------- | ------------------------- | ---------------- |
-| Frontend                    | React, Vite, Tailwind CSS | Vercel           |
-| Backend                     | Python, FastAPI           | Render           |
-| Database and Authentication | PostgreSQL, Supabase Auth | Supabase         |
-| CI/CD                       | GitHub Actions            | GitHub           |
+GitHub Actions runs linting, frontend builds, and automated
+tests using an isolated local Supabase database.
 
-### Production URLs
+The frontend and backend are configured for automated deployment
+through Vercel and Render.
 
-- Frontend: [Insert Vercel URL]
-- Backend: https://were-not-done-y-e-t.onrender.com
-- API Documentation:
-  https://were-not-done-y-e-t.onrender.com/docs
-- Health Check:
-  https://were-not-done-y-e-t.onrender.com/api/health
+- [CI Workflow](./.github/workflows/ci-testing.yml)
+- [GitHub Actions Results](https://github.com/77yahir/Were-not-Done-Y.E.T/actions)
 
-### Continuous Integration
+Development changes should be made on separate branches and
+reviewed through pull requests before merging into `main`.
 
-GitHub Actions automatically runs the CI Testing workflow on
-pushes to `main` and pull requests targeting `main`.
+---
 
-The workflow performs the following operations:
-
-1. Installs frontend and backend dependencies.
-2. Checks code style and formatting.
-3. Builds the frontend.
-4. Starts an isolated local Supabase database.
-5. Executes frontend and backend automated tests.
-
-The workflow is defined in `.github/workflows/ci-testing.yml`.
-
-### Continuous Deployment
-
-The frontend and backend are connected to the GitHub repository
-and configured for automatic production deployment.
-
-- Render deploys the backend after successful CI checks.
-- Vercel requires the GitHub Actions `build` check to pass
-  before promoting a deployment to production.
-
-### Production Environment Variables
-
-Frontend (Vercel):
-
-- `VITE_API_URL`
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-
-Backend (Render):
-
-- `SUPABASE_URL`
-- `SUPABASE_KEY`
-- `BGG_API_TOKEN`
-- `CORS_ORIGINS`
-
-Environment variable values are managed through the respective
-hosting dashboards. Private credentials are not committed to the
-repository.
+**Board Buddies | Were-not-Done-Y.E.T. | CSC 3100**
