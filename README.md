@@ -38,7 +38,7 @@ local collections within a social community.
 | [Testing](./docs/testing.md)                                                                        | Testing procedures, TDD, and results       |
 | [Security](./docs/security.md)                                                                      | Authentication and access control          |
 
-**Figma Prototype Last Updated:** [Insert verified date]
+**Figma Prototype Last Updated:** 12/11/2026
 
 ## Tech Stack
 
@@ -58,7 +58,7 @@ local collections within a social community.
 ```text
 Were-not-Done-Y.E.T/
 ├── README.md
-├── SRS-TE2-Revised.docx
+├── Board-Buddies-SRS-Final.docx
 ├── docs/                  # Project documentation
 ├── .github/workflows/     # CI/CD configuration
 ├── supabase/migrations/   # Database schema and security
