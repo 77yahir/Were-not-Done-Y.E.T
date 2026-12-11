@@ -5,7 +5,7 @@
 
 ## Requirements and Design
 
-- [Software Requirements Document (SRD)](../SRS-TE2-Revised.docx)
+- [Software Requirements Specification (SRS)](../Board-Buddies-SRS-Final.docx)
 - [UI Prototype (TE3)](https://www.figma.com/design/Gcco5nico6zhlvtUEbtHTM/Board-Buddies?node-id=0-1)
 - [Software Architecture](./architecture.md)
 - [UML Class Diagram (TE4)](./class-diagram.md)

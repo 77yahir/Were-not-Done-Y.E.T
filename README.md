@@ -31,7 +31,7 @@ local collections within a social community.
 
 | Document                                                                                            | Description                                |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| [Software Requirements Document (SRD)](./SRS-TE2-Revised.docx)                                      | Project requirements and user stories      |
+| [Software Requirements Specification (SRS)](./Board-Buddies-SRS-Final.docx)                         | Project requirements and user stories      |
 | [UI Prototype (TE3)](https://www.figma.com/design/Gcco5nico6zhlvtUEbtHTM/Board-Buddies?node-id=0-1) | Figma interface design                     |
 | [Software Architecture](./docs/architecture.md)                                                     | Architecture and module responsibilities   |
 | [UML Class Diagram (TE4)](./docs/class-diagram.md)                                                  | Original class diagram and editable source |
